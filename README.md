@@ -41,13 +41,13 @@ For CLI deployment later, run `supabase link --project-ref <your-project-ref>`, 
 - The receipt opens the actual Solana Devnet transaction. Retrying the same signature returns the same payment and does not reduce the balance twice.
 - A third signed-in wallet cannot read the tab. A disputed charge is visible but never increases the agreed balance.
 
-Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was also checked locally for participant authorization and once-only repayment. The live two-account test above passed. The [public repository](https://github.com/Alike001/tabs) is published. A Vercel deployment, its wallet allowlists, a hosted wallet test, and a demo video of at most two minutes are still needed for the Pollar hackathon track.
+Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was also checked locally for participant authorization and once-only repayment. The live two-account test above passed. The [public repository](https://github.com/Alike001/tabs) and [Vercel app](https://tabs-weld-theta.vercel.app/) are published. The Vercel wallet allowlists, a hosted wallet test, and a demo video of at most two minutes are still needed for the Pollar hackathon track.
 
 ## Public demo deployment
 
-Import [this repository](https://github.com/Alike001/tabs) into Vercel as a Vite project. The checked-in `vercel.json` sets the install, build, and output settings. In Vercel Project Settings → Environment Variables, add these **public** values from your local `.env.local`: `VITE_POLLAR_API_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_TABS_PAYMENT_FUNCTION=rapid-handler`. Do not add a service-role key or wallet secret. Deploy the production branch after the variables are saved.
+The [production site](https://tabs-weld-theta.vercel.app/) deploys this repository as a Vite project. The checked-in `vercel.json` sets the install, build, and output settings. In Vercel Project Settings → Environment Variables, add these **public** values from your local `.env.local`: `VITE_POLLAR_API_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_TABS_PAYMENT_FUNCTION=rapid-handler`. Do not add a service-role key or wallet secret. Deploy the production branch after the variables are saved.
 
-Allow the exact deployed Vercel **origin** in the Pollar Testnet app's domains, and its `https://<deployed-host>/**` URL in Supabase Auth redirect URLs. Then test the published invitation and payment flow with fresh wallets and Devnet tokens. Vercel publishes the frontend only; the hosted Supabase database and payment Edge Function remain the backend. The requested `tabs.vercel.app` already serves a different website as of 28 November 2026, so choose an available project name or a domain you control.
+Allow `https://tabs-weld-theta.vercel.app` in the Pollar Testnet app's domains, and `https://tabs-weld-theta.vercel.app/**` in Supabase Auth redirect URLs. Then test the published invitation and payment flow with fresh wallets and Devnet tokens. Vercel publishes the frontend only; the hosted Supabase database and payment Edge Function remain the backend.
 
 ## Limits
 
