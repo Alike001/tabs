@@ -4,6 +4,13 @@
 
 Example: a video editor delivers three $20 clips to an overseas agency. The agency accepts $60 owed, pays $25 USDC, and both see $35 left with a Solana receipt. A screenshot cannot reduce the balance.
 
+## Demo videos
+
+- [Pollar submission demo (1:41)](demo/tabs-pollar-2min.mp4) — fits the track's two-minute video limit.
+- [Full product story (2:57)](demo/tabs-story-3min.mp4) — explains the problem, workflow, tested payment, and sponsor roles in more detail.
+
+These films use the real hosted landing page, the buyer's actual tested account, and the [finalized Devnet payment receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet). The freelancer story and drawn workflow cards are labeled as illustrations; they are not recordings of wallet actions. Both videos contain narration.
+
 ## What is built
 
 - Pollar's login interface for installed Solana wallets (Phantom, Solflare, or Backpack). Tabs then asks the same wallet to sign a separate Supabase sign-in message so private records use a verified address. The wallet may ask for two signature approvals during first sign-in. Pollar's Google/email options are hidden because those identities cannot yet open the private tabs.
@@ -42,7 +49,7 @@ For CLI deployment later, run `supabase link --project-ref <your-project-ref>`, 
 - The receipt opens the actual Solana Devnet transaction. Retrying the same signature returns the same payment and does not reduce the balance twice.
 - A third signed-in wallet cannot read the tab. A disputed charge is visible but never increases the agreed balance.
 
-Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was also checked locally for participant authorization and once-only repayment. The live two-account test above passed. The [public repository](https://github.com/Alike001/tabs) and [Vercel app](https://tabs-weld-theta.vercel.app/) are published. The hosted buyer previously signed in with Phantom, saw the $0.75 balance and verified receipt, and connected the same wallet through Pollar. The new Home and Accounts interface was checked locally with that existing account; the public bundle was checked after deployment. A hosted payment was not repeated. A demo video of at most two minutes is still needed for the Pollar hackathon track.
+Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was also checked locally for participant authorization and once-only repayment. The live two-account test above passed. The [public repository](https://github.com/Alike001/tabs) and [Vercel app](https://tabs-weld-theta.vercel.app/) are published. The hosted buyer previously signed in with Phantom, saw the $0.75 balance and verified receipt, and connected the same wallet through Pollar. The new Home and Accounts interface was checked locally with that existing account; the public bundle was checked after deployment. A hosted payment was not repeated.
 
 ## Public demo deployment
 
