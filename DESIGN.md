@@ -24,4 +24,6 @@ The landing now leads with a repeat seller/buyer problem, an original two-sided 
 
 The workspace now leads with what each person needs to decide: balance, buyer approvals, unpaid work past its due date, and the next action. The seller can capture work before sending the invitation, then share a reminder from the live tab once the buyer has agreed. Technical payment details remain available behind a disclosure while the amount, recipient, and Devnet network stay visible at review.
 
+The signed-in layout has its own navigation and larger type so a user can locate the overview, work history, and current action without scanning a long ledger. The relationship state sits beside the tab title. The buyer can fill the full amount with one click while keeping partial payment available.
+
 Both participants can download an editable CSV statement showing every charge decision and verified payment signature. This supports the exact reconciliation problem while remaining distinct from an independently verifiable backup, which is not shipped.

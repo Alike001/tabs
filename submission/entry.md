@@ -12,6 +12,8 @@ Tabs gives repeat sellers and buyers one shared account for work, due dates, and
 
 A freelance editor delivers several jobs for the same agency. The work is agreed in chat, a due date is forgotten, and a partial payment makes the remaining amount hard to reconcile. In Tabs, the editor records each job as it happens, the agency approves it, and both see what is owed and due. They can agree to $1, pay $0.25 USDC, and see $0.75 with the same Solana receipt. This is an illustrative scenario, not a claim of measured customer demand.
 
+The work descriptions, due dates, and buyer decisions are visible only to the two participants. The USDC payment has a public Solana receipt that either side can inspect. The seller can share a reminder from the agreed record; the buyer does not need to reconcile a chat thread against a wallet history.
+
 ## How the sponsors are used
 
 - **Solana:** real Circle Devnet USDC transfer, finalized transaction lookup, and an independently checked recipient, buyer, token mint and amount.

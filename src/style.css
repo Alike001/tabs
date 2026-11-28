@@ -261,3 +261,53 @@ input::placeholder{color:#859a90}
 .payment-tech.recovery{margin-top:20px}
 .payment-tech.recovery form{margin-top:8px}
 @media(max-width:760px){.overview-strip{grid-template-columns:1fr 1fr}.overview-strip>div:first-child{grid-column:1/-1}.overview-strip>div:nth-child(2){border-left:0}.overview-strip>div:nth-child(n+2){border-top:1px solid var(--line)}.overview-strip>div{padding:17px 19px}.follow-up-card{align-items:stretch;flex-direction:column;gap:16px}.follow-up-card .outline{width:100%}}
+
+/* Give the signed-in workspace the same readable hierarchy as the landing page. */
+.workspace{background:#f9faf8}
+.workspace .sidebar{background:#f3f6f2;gap:13px;padding:28px 18px 30px}
+.side-home{padding:7px 12px 20px;border-bottom:1px solid #dbe4dc}
+.side-home .eyebrow{margin-bottom:5px}
+.side-home strong{display:block;font-size:1.2rem;letter-spacing:-.04em}
+.side-nav{display:grid;gap:4px;padding:4px 0 16px;border-bottom:1px solid #dbe4dc}
+.side-nav a{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:8px;color:#41564a;text-decoration:none;font-size:.88rem;font-weight:600}
+.side-nav a span{width:20px;text-align:center;font-size:1.15rem;line-height:1}
+.side-nav a:hover,.side-nav a:focus-visible{background:#e7eee7;color:var(--ink)}
+.workspace .sidebar-title{padding-top:8px;font-size:.75rem}
+.workspace .tab-list-item{padding:15px 14px}
+.workspace .tab-list-item.active{background:#fff;border-color:#d1ded4;box-shadow:0 3px 12px rgba(22,50,30,.05)}
+.workspace .tab-list-item strong{font-size:.96rem}
+.workspace .tab-list-item small{font-size:.78rem}
+.workspace .sidebar-create label{font-size:.86rem}
+.workspace .content{padding-top:42px}
+.workspace .tab-header{align-items:center;margin-bottom:25px}
+.workspace .tab-header .eyebrow{margin-bottom:8px}
+.workspace .tab-header h1{font-size:clamp(2.4rem,3.3vw,3.35rem)}
+.workspace .tab-meta{font-size:.9rem}
+.relationship-state{border:1px solid #d6dfd7;border-radius:100px;padding:9px 13px;font-size:.75rem;font-weight:700;white-space:nowrap;color:#66756b;background:#fff}
+.relationship-state.shared{border-color:#b9d9c4;color:#216b4b;background:#f0f7f1}
+.workspace .next-action{padding:19px 23px;margin-bottom:26px;border-radius:9px;border:1px solid #d7e8da;border-left:4px solid var(--green);background:#eff6ef}
+.workspace .next-action p{font-size:1.01rem;line-height:1.5}
+.workspace .overview-strip{margin-bottom:26px;box-shadow:0 4px 22px rgba(17,44,25,.035)}
+.workspace .overview-strip>div{padding:27px 28px;gap:8px}
+.workspace .overview-strip span{font-size:.84rem}
+.workspace .overview-strip strong{font-size:clamp(2rem,3vw,2.7rem)}
+.workspace .overview-strip small{font-size:.8rem}
+.workspace .workspace-grid{grid-template-columns:minmax(0,1fr) minmax(310px,370px);gap:20px}
+.workspace .ledger-panel,.workspace .action-card{box-shadow:0 5px 22px rgba(17,44,25,.035)}
+.workspace .section-heading{padding:27px 29px}
+.workspace .section-heading h2,.workspace .action-card h2{font-size:1.48rem}
+.workspace .action-card{padding:28px}
+.workspace .action-card p{font-size:.94rem;line-height:1.55}
+.workspace .action-card label{font-size:.86rem}
+.workspace .action-card input{min-height:48px;font-size:.94rem}
+.workspace .action-card .primary.full{min-height:52px}
+.workspace .activity-item{padding:25px 0}
+.workspace .activity-title strong{font-size:1rem}
+.workspace .activity-item small{font-size:.8rem;line-height:1.5}
+.workspace .activity-amount{font-size:1rem}
+.workspace .status{font-size:.7rem}
+.workspace .connected{font-size:.84rem!important}
+.workspace .amount-shortcut{justify-self:start;border:0;background:transparent;color:#176d4c;padding:9px 1px 0;font-size:.82rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.workspace .amount-shortcut:hover{color:#0f4b34}
+@media(max-width:1000px){.workspace .workspace-grid{grid-template-columns:1fr}.workspace .action-column{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace .payment-review{grid-column:1/-1}}
+@media(max-width:760px){.workspace .sidebar{padding:18px 20px;gap:12px}.side-home{padding:0 0 12px}.side-home strong{font-size:1rem}.side-nav{display:none}.workspace .content{padding:28px 20px 115px}.workspace .tab-header{align-items:flex-start;gap:12px}.relationship-state{align-self:flex-start}.workspace .overview-strip>div{padding:19px}.workspace .workspace-grid{display:flex;flex-direction:column}.workspace .action-column{display:grid;grid-template-columns:1fr;order:-1;width:100%}.workspace .ledger-panel{width:100%}.workspace .section-heading{padding:22px 18px}.workspace .action-card{padding:23px}}
