@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient, FunctionsHttpError, type Session } from '@supabase/supabase-js';
-import { PollarProvider, usePollar } from '@pollar/react';
+import { LoginModalTemplate, PollarProvider, usePollar } from '@pollar/react';
 import { solanaWalletStandardAdapters, type SolanaWalletStandardAdapter } from '@pollar/solana-wallet-standard-adapter';
 import { formatUsdc, outstanding, parseUsdc, remainingByCharge, shortWallet } from './money';
 import { statementCsv } from './statement';
@@ -14,7 +14,7 @@ const pollarKey = import.meta.env.VITE_POLLAR_API_KEY as string | undefined;
 const paymentFunctionName = (import.meta.env.VITE_TABS_PAYMENT_FUNCTION as string | undefined) || 'tabs-payments';
 const appPath = import.meta.env.BASE_URL;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
-const adapters = solanaWalletStandardAdapters();
+const adapters = solanaWalletStandardAdapters({ wallets: ['Phantom', 'Solflare', 'Backpack'], groupLabel: '' });
 const devnetUsdcMint = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
 const verifiedDemoSignature = '2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx';
 const storySteps = [
@@ -66,8 +66,24 @@ async function paymentFunction(body: Record<string, unknown>) {
   return data;
 }
 
+function PollarWalletLogin({ onClose }: { onClose: () => void }) {
+  const { getClient, login, styles, configStatus } = usePollar();
+  const [authState, setAuthState] = useState(() => getClient().getAuthState());
+  useEffect(() => getClient().onAuthStateChange((next) => {
+    setAuthState(next);
+    if (next.step === 'authenticated') onClose();
+  }), [getClient, onClose]);
+  const walletAdapters = getClient().listWalletAdapters().filter((adapter) => adapter.chain === 'SOLANA');
+  function close() { getClient().cancelLogin(); onClose(); }
+  return <div className="pollar-overlay" onClick={close}>
+    {configStatus !== 'ready' ? <div className="wallet-login-fallback" onClick={(event) => event.stopPropagation()}><strong>Opening Pollar…</strong><button type="button" onClick={close}>Close</button></div>
+      : walletAdapters.length === 0 ? <div className="wallet-login-fallback" onClick={(event) => event.stopPropagation()}><strong>Connect a Solana wallet</strong><p>Install Phantom, Solflare, or Backpack in this browser, then refresh Tabs. Set the wallet to Devnet to test payments.</p><button type="button" onClick={close}>Close</button></div>
+        : <LoginModalTemplate theme={styles.theme ?? 'light'} accentColor={styles.accentColor ?? '#145a60'} logoUrl={styles.logoUrl ?? null} emailEnabled={false} embeddedWallets providers={{ google: false, discord: false, x: false, github: false, apple: false }} walletAdapters={walletAdapters} appName="Tabs" authState={authState} onWalletConnect={(provider) => login({ provider })} onBack={() => getClient().cancelLogin()} onCancel={close} onRetry={() => getClient().cancelLogin()} />}
+  </div>;
+}
+
 function TabsApp() {
-  const { isAuthenticated, verified, wallets, network, configStatus, appConfig, login, getClient, sendPayment } = usePollar();
+  const { isAuthenticated, verified, wallets, network, configStatus, appConfig, getClient, sendPayment } = usePollar();
   const [session, setSession] = useState<Session | null>(null);
   const [wallet, setWallet] = useState('');
   const [tabs, setTabs] = useState<Tab[]>([]);
@@ -91,7 +107,7 @@ function TabsApp() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [storyStep, setStoryStep] = useState(0);
-  const [showWalletChoices, setShowWalletChoices] = useState(false);
+  const [showPollarLogin, setShowPollarLogin] = useState(false);
   const [showCreateTab, setShowCreateTab] = useState(false);
   const autoSignInAttempt = useRef('');
   const focusRecordOnOpen = useRef(false);
@@ -229,15 +245,7 @@ function TabsApp() {
 
   async function signIn() {
     if (!isAuthenticated) {
-      if (adapters.length === 0) {
-        setNotice('Open Tabs in a browser with a Solana wallet such as Phantom installed, then refresh this page. Set the wallet to Devnet.');
-        return;
-      }
-      if (adapters.length === 1) {
-        login({ provider: adapters[0].type });
-        return;
-      }
-      setShowWalletChoices((open) => !open);
+      setShowPollarLogin(true);
       return;
     }
     autoSignInAttempt.current = pollarWallet;
@@ -246,6 +254,7 @@ function TabsApp() {
 
   async function signOut() {
     await run(async () => {
+      setShowPollarLogin(false);
       await getClient().logout();
       const { error } = await supabase!.auth.signOut();
       if (error) throw error;
@@ -521,7 +530,6 @@ function TabsApp() {
         <h1>Know what’s owed. Know what’s due.</h1>
         <p className="hero-sub">When work and payments live in different chats, it is hard to know what a client still owes. Record each job, let your buyer approve it, then watch verified USDC payments reduce the shared balance.</p>
         <div className="hero-actions"><button className="primary large" onClick={() => void signIn()} disabled={busy}>{isAuthenticated ? 'Finish opening Tabs' : inviteToken ? 'Open invitation' : 'Start a tab'} <span aria-hidden>↗</span></button><a className="outline large" href="#how-it-works">See how it works</a></div>
-        {showWalletChoices && <div className="wallet-choices" aria-label="Choose your Solana wallet"><strong>Choose your wallet</strong>{adapters.map((adapter) => <button key={adapter.type} type="button" onClick={() => { setShowWalletChoices(false); login({ provider: adapter.type }); }}>{adapter.meta.label} <span aria-hidden>→</span></button>)}</div>}
         <p className="fine-print">Live on Solana Devnet. Connect a Solana wallet through Pollar to try it; no mainnet funds. <a href="#try-it">Test setup ↗</a></p>
       </div>
       <div className="hero-art">
@@ -535,6 +543,7 @@ function TabsApp() {
     <section className="landing-close"><div><p className="eyebrow">START WITH A FRESH TAB</p><h2>One balance. Both sides.</h2><p>No preloaded accounts. Record work, invite the other person, and agree on what is owed together.</p><button className="primary large" onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); void signIn(); }} disabled={busy}>Start a tab <span aria-hidden>↗</span></button></div><div className="close-mark" aria-hidden="true"><span>+</span><span>✓</span><span>−</span><strong>=</strong></div></section>
     <footer className="landing-footer"><span className="brand">tabs<span>.</span></span><span>Solana Devnet · Payments through Pollar</span><a href="https://github.com/Alike001/tabs" target="_blank" rel="noreferrer">Open source ↗</a></footer>
     {inviteToken && <p className="invite-note">Invitation ready. Connect a Solana wallet to review the work.</p>}
+    {showPollarLogin && <PollarWalletLogin onClose={() => setShowPollarLogin(false)} />}
     {notice && <p className="toast" role="status">{notice}</p>}
   </div>;
 
@@ -574,7 +583,7 @@ function TabsApp() {
               : <article className="activity-item" key={entry.payment.id}><span className="rail-dot paid">✓</span><div><div className="activity-title"><strong>USDC repayment</strong><span className="status verified">Verified</span></div><small>Solana slot {entry.payment.slot} · {new Date(entry.at).toLocaleDateString()}</small><a className="receipt-link" href={`https://explorer.solana.com/tx/${entry.payment.signature}?cluster=devnet`} target="_blank" rel="noreferrer">View on Solana ↗</a><button type="button" className="receipt-recheck" onClick={() => void recheckReceipt(entry.payment)} disabled={busy}>Recheck receipt</button></div><b className="activity-amount">−{formatUsdc(entry.payment.amount_units)}</b></article>)}</div>
           </section><div className="action-column" id="actions">
             {isSeller && <section className="action-card"><span className="eyebrow">FOR THE SELLER</span><h2>Record work</h2><p>Capture the job now. Your buyer decides whether it joins the shared balance.</p><form onSubmit={(event) => void proposeCharge(event)}><label htmlFor="charge-description">What was delivered?</label><input id="charge-description" value={description} onChange={(event) => setDescription(event.target.value)} minLength={2} maxLength={160} placeholder="e.g. Three edited videos" required /><label htmlFor="charge-amount">Amount in USDC</label><div className="amount-input"><span>$</span><input id="charge-amount" inputMode="decimal" value={chargeAmount} onChange={(event) => setChargeAmount(event.target.value)} placeholder="0.00" required /></div><label htmlFor="charge-due">Payment due date <span className="optional">optional</span></label><input id="charge-due" type="date" value={chargeDueDate} onChange={(event) => setChargeDueDate(event.target.value)} /><button className="primary full" disabled={busy}>{selected.buyer_user_id ? 'Send for review' : 'Save work for buyer'}</button></form>{!selected.buyer_user_id && <small>You can invite your buyer after saving this work.</small>}</section>}
-            {isBuyer && <section className="action-card"><span className="eyebrow">FOR THE BUYER</span><h2>Pay your balance</h2><p>Only work you accepted counts. Your USDC goes directly to the seller’s wallet.</p>{!isAuthenticated ? <><button className="outline full" onClick={() => void signIn()}>Connect wallet to pay</button>{showWalletChoices && <div className="wallet-choices" aria-label="Choose your Solana wallet">{adapters.map((adapter) => <button key={adapter.type} type="button" onClick={() => { setShowWalletChoices(false); login({ provider: adapter.type }); }}>{adapter.meta.label} <span aria-hidden>→</span></button>)}</div>}</> : !walletMatched ? <button className="outline full" onClick={() => void signOut()}>Different wallet connected · switch</button> : <p className="connected">✓ Wallet ready to pay · {shortWallet(pollarWallet)}</p>}<small className="pollar-note">Payments powered by Pollar</small>
+            {isBuyer && <section className="action-card"><span className="eyebrow">FOR THE BUYER</span><h2>Pay your balance</h2><p>Only work you accepted counts. Your USDC goes directly to the seller’s wallet.</p>{!isAuthenticated ? <button className="outline full" onClick={() => void signIn()}>Connect wallet to pay</button> : !walletMatched ? <button className="outline full" onClick={() => void signOut()}>Different wallet connected · switch</button> : <p className="connected">✓ Wallet ready to pay · {shortWallet(pollarWallet)}</p>}<small className="pollar-note">Payments powered by Pollar</small>
               <form onSubmit={(event) => void openPayment(event)}><label htmlFor="pay-amount">Repay in USDC</label><div className="amount-input"><span>$</span><input id="pay-amount" inputMode="decimal" value={payAmount} onChange={(event) => setPayAmount(event.target.value)} placeholder="0.00" required /></div>{agreed > 0n && <button type="button" className="amount-shortcut" onClick={() => setPayAmount(formatUsdc(agreed).slice(1).replaceAll(',', ''))}>Use full balance · {formatUsdc(agreed)}</button>}<button className="primary full" disabled={busy || agreed <= 0n || !walletMatched || !pollarReady || Boolean(pendingIntent)}>Review payment</button></form><small>Need test tokens? <a href="https://faucet.solana.com/" target="_blank" rel="noreferrer">Devnet SOL</a> · <a href="https://faucet.circle.com/?chain=SOL" target="_blank" rel="noreferrer">Devnet USDC</a></small>{!pollarReady && <small>Pollar Testnet with Solana must be enabled for payments.</small>}</section>}
     {pendingIntent && <section className="action-card payment-review"><span className="eyebrow">DEVNET USDC · REVIEW</span><h2>Check your payment</h2><dl><div><dt>To seller</dt><dd>{shortWallet(pendingIntent.seller_wallet)}</dd></div><div><dt>Amount</dt><dd>{formatUsdc(pendingIntent.amount_units)}</dd></div><div><dt>Network</dt><dd>Solana Devnet</dd></div></dl><div className="destination-box"><div><span>Full seller address</span><button type="button" className="text-button" onClick={() => void navigator.clipboard.writeText(pendingIntent.seller_wallet).then(() => setNotice('Seller address copied.'))}>Copy</button></div><code className="break-word">{pendingIntent.seller_wallet}</code></div><details className="payment-tech"><summary>Token and request details</summary><p>Circle Devnet USDC mint: <code className="break-word">{devnetUsdcMint}</code></p><p>Request expires {new Date(pendingIntent.expires_at).toLocaleTimeString()}</p></details><p className="fine-print">Your wallet will show network fees. USDC transfers cannot be undone. Check the seller address before approving.</p>{isBuyer && <button className="primary full" onClick={() => void send()} disabled={busy || !walletMatched || !pollarReady || Boolean(savedSignature)}>{savedSignature ? 'Payment sent · verify below' : 'Approve in wallet'}</button>}<details className="payment-tech recovery"><summary>Payment sent but not updated?</summary><form onSubmit={(event) => void retryVerification(event)}><label htmlFor="signature">Verify the same transaction</label><input id="signature" value={manualSignature} onChange={(event) => setManualSignature(event.target.value)} placeholder={savedSignature ?? 'Solana transaction signature'} /><button className="outline full" disabled={busy}>Retry verification</button></form><small>Never send twice while verification is pending.</small></details></section>}
           </div></div>
@@ -582,6 +591,7 @@ function TabsApp() {
       </div>
     </main>
     <nav className="mobile-workspace-nav" aria-label="Workspace shortcuts"><button type="button" onClick={openHome} className={page === 'home' ? 'active' : ''}><span aria-hidden>⌂</span>Home</button><button type="button" onClick={openClients} className={page === 'clients' ? 'active' : ''}><span aria-hidden>▤</span>Accounts</button>{page === 'account' && selected ? <a href="#actions"><span aria-hidden>＋</span>{isSeller ? 'Record' : 'Pay'}</a> : <button type="button" onClick={() => { setShowCreateTab(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><span aria-hidden>＋</span>New</button>}</nav>
+    {showPollarLogin && <PollarWalletLogin onClose={() => setShowPollarLogin(false)} />}
     {notice && <p className="toast" role="status"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice('')}>×</button></p>}
   </div>;
 }
