@@ -31,7 +31,7 @@ type Tab = {
   created_at: string;
 };
 type Charge = { id: string; tab_id: string; description: string; amount_units: number | string; status: 'proposed' | 'accepted' | 'disputed'; created_at: string };
-type Payment = { id: string; tab_id: string; signature: string; amount_units: number | string; slot: number; created_at: string };
+type Payment = { id: string; tab_id: string; intent_id: string; signature: string; amount_units: number | string; slot: number; created_at: string };
 type Intent = { id: string; tab_id: string; buyer_wallet: string; seller_wallet: string; amount_units: number | string; status: 'pending' | 'expired' | 'verified'; signature: string | null; expires_at: string };
 
 function walletFromUser(user: { identities?: { provider: string; id: string }[] } | null): string {
@@ -258,6 +258,15 @@ function TabsApp() {
     await run(async () => verify(pendingIntent, signature));
   }
 
+  async function recheckReceipt(payment: Payment) {
+    await run(async () => {
+      const result = await paymentFunction({ action: 'verify', intentId: payment.intent_id, signature: payment.signature });
+      if (result.status !== 'already_verified' && result.status !== 'verified') throw new Error('Receipt could not be rechecked yet.');
+      await loadDetails(payment.tab_id);
+      setNotice('This Solana receipt was already counted once. The balance is unchanged.');
+    });
+  }
+
   const activity = useMemo(() => [
     ...charges.map((charge) => ({ kind: 'charge' as const, at: charge.created_at, charge })),
     ...payments.map((payment) => ({ kind: 'payment' as const, at: payment.created_at, payment })),
@@ -303,7 +312,7 @@ function TabsApp() {
           <div className="workspace-grid"><section className="ledger-panel"><div className="section-heading"><div><span className="eyebrow">AGREEMENT RAIL</span><h2>Activity</h2></div><span className="muted">{activity.length} entries</span></div>
             {activity.length === 0 && <div className="empty-state"><span className="empty-mark">↔</span><h3>Nothing agreed yet</h3><p>The seller proposes the first charge. It appears here for both people.</p></div>}
             <div className="activity-list">{activity.map((entry) => entry.kind === 'charge' ? <article className="activity-item" key={entry.charge.id}><span className={`rail-dot ${entry.charge.status}`} /><div><div className="activity-title"><strong>{entry.charge.description}</strong><span className={`status ${entry.charge.status}`}>{entry.charge.status}</span></div><small>Seller charge · {new Date(entry.at).toLocaleDateString()}</small>{isBuyer && entry.charge.status === 'proposed' && <div className="decision-actions"><button className="primary small" onClick={() => void respond(entry.charge, true)} disabled={busy}>Accept charge</button><button className="outline small" onClick={() => void respond(entry.charge, false)} disabled={busy}>Dispute</button></div>}</div><b className="activity-amount">+{formatUsdc(entry.charge.amount_units)}</b></article>
-              : <article className="activity-item" key={entry.payment.id}><span className="rail-dot paid">✓</span><div><div className="activity-title"><strong>USDC repayment</strong><span className="status verified">Verified</span></div><small>Solana slot {entry.payment.slot} · {new Date(entry.at).toLocaleDateString()}</small><a className="receipt-link" href={`https://explorer.solana.com/tx/${entry.payment.signature}?cluster=devnet`} target="_blank" rel="noreferrer">View on Solana ↗</a></div><b className="activity-amount">−{formatUsdc(entry.payment.amount_units)}</b></article>)}</div>
+              : <article className="activity-item" key={entry.payment.id}><span className="rail-dot paid">✓</span><div><div className="activity-title"><strong>USDC repayment</strong><span className="status verified">Verified</span></div><small>Solana slot {entry.payment.slot} · {new Date(entry.at).toLocaleDateString()}</small><a className="receipt-link" href={`https://explorer.solana.com/tx/${entry.payment.signature}?cluster=devnet`} target="_blank" rel="noreferrer">View on Solana ↗</a><button type="button" className="receipt-recheck" onClick={() => void recheckReceipt(entry.payment)} disabled={busy}>Recheck receipt</button></div><b className="activity-amount">−{formatUsdc(entry.payment.amount_units)}</b></article>)}</div>
           </section><div className="action-column">
             {isSeller && <section className="action-card"><span className="eyebrow">SELLER ACTION</span><h2>Propose a charge</h2><p>The buyer must accept before this amount is owed.</p><form onSubmit={(event) => void proposeCharge(event)}><label htmlFor="charge-description">What was delivered?</label><input id="charge-description" value={description} onChange={(event) => setDescription(event.target.value)} minLength={2} maxLength={160} placeholder="e.g. Three edited videos" required /><label htmlFor="charge-amount">Amount in USDC</label><div className="amount-input"><span>$</span><input id="charge-amount" inputMode="decimal" value={chargeAmount} onChange={(event) => setChargeAmount(event.target.value)} placeholder="0.00" required /></div><button className="primary full" disabled={!selected.buyer_user_id || busy}>Send for buyer approval</button></form>{!selected.buyer_user_id && <small>Available after your buyer joins.</small>}</section>}
             {isBuyer && <section className="action-card"><span className="eyebrow">BUYER ACTION</span><h2>Settle part or all</h2><p>Only accepted charges count. Your payment goes directly to the seller’s Solana wallet.</p><div className="wallet-check"><span>Supabase wallet <b>{shortWallet(wallet)}</b></span><span>Pollar wallet <b>{pollarWallet ? shortWallet(pollarWallet) : 'Not connected'}</b></span></div>{!isAuthenticated ? <button className="outline full" onClick={openLoginModal}>Connect wallet through Pollar</button> : !walletMatched ? <button className="outline full" onClick={logout}>Different wallet connected · switch</button> : <p className="connected">✓ Same wallet confirmed through both services</p>}

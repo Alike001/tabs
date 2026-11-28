@@ -110,6 +110,7 @@ input::placeholder{color:#859a90}
 .status.disputed{background:#f8eadc;color:#925020}
 .decision-actions{display:flex;gap:8px;margin-top:13px}
 .receipt-link{display:inline-block;margin-top:9px;color:var(--green);font-size:.76rem;font-weight:700;text-underline-offset:3px}
+.receipt-recheck{display:block;margin-top:8px;padding:0;border:0;background:transparent;color:var(--muted);font-size:.73rem;text-decoration:underline;text-underline-offset:3px}
 .action-column{display:grid;gap:18px}
 .action-card{padding:25px}
 .action-card h2{margin-bottom:9px}
