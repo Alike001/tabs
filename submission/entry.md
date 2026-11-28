@@ -6,23 +6,23 @@ Tabs
 
 ## Short description
 
-Tabs gives a repeat seller and buyer one private, shared USDC running balance. The seller proposes each charge, the buyer accepts or disputes it, and a verified Solana repayment updates the balance for both.
+Tabs gives repeat sellers and buyers one shared account for work, due dates, and USDC repayments. The buyer must approve each charge; both see what remains after a verified Solana payment.
 
 ## Problem and example
 
-A freelance editor delivers several jobs for the same agency. A spreadsheet, chat thread, and wallet history can disagree after a partial payment. In Tabs, both parties see which jobs were accepted and what remains owed. For example, they agree to $1, the buyer pays $0.25 USDC, and both see $0.75 with the same Solana receipt. This is an illustrative scenario, not a claim of measured customer demand.
+A freelance editor delivers several jobs for the same agency. The work is agreed in chat, a due date is forgotten, and a partial payment makes the remaining amount hard to reconcile. In Tabs, the editor records each job as it happens, the agency approves it, and both see what is owed and due. They can agree to $1, pay $0.25 USDC, and see $0.75 with the same Solana receipt. This is an illustrative scenario, not a claim of measured customer demand.
 
 ## How the sponsors are used
 
 - **Solana:** real Circle Devnet USDC transfer, finalized transaction lookup, and an independently checked recipient, buyer, token mint and amount.
-- **Pollar:** the buyer connects the same Solana wallet through the Pollar SDK and sends the USDC repayment through `sendPayment`. Tabs does not claim Pollar fee sponsorship or fiat payout.
+- **Pollar:** both people enter through its external Solana wallet integration; the buyer uses its SDK to send USDC through `sendPayment`. Tabs does not claim Pollar fee sponsorship or fiat payout.
 - **Supabase:** Solana wallet sign-in, private hosted Postgres records with participant access rules, and an Edge Function that verifies a payment before the database counts it.
 
 ## Proof for judges
 
 - [Open-source repository](https://github.com/Alike001/tabs)
 - [Live Devnet receipt from the full two-account test](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet)
-- [Public Vercel app](https://tabs-weld-theta.vercel.app/) — buyer sign-in, shared balance, receipt, and same-wallet Pollar connection verified on the hosted domain. The finalized payment test used the same backend from localhost; a hosted payment was not repeated.
+- [Public Vercel app](https://tabs-weld-theta.vercel.app/) — the first release's buyer sign-in, shared balance, receipt, and Pollar connection were verified on the hosted domain. The finalized payment test used the same backend from localhost. The updated interface is being checked before production release.
 - Demo video: add the URL after recording; Pollar requires no more than two minutes.
 
 ## Honest scope
