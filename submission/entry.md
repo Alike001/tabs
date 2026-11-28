@@ -22,7 +22,7 @@ A freelance editor delivers several jobs for the same agency. A spreadsheet, cha
 
 - [Open-source repository](https://github.com/Alike001/tabs)
 - [Live Devnet receipt from the full two-account test](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet)
-- [Public Vercel app](https://tabs-weld-theta.vercel.app/) — published; hosted wallet flow awaiting allowlist verification.
+- [Public Vercel app](https://tabs-weld-theta.vercel.app/) — buyer sign-in, shared balance, receipt, and same-wallet Pollar connection verified on the hosted domain. The finalized payment test used the same backend from localhost; a hosted payment was not repeated.
 - Demo video: add the URL after recording; Pollar requires no more than two minutes.
 
 ## Honest scope
