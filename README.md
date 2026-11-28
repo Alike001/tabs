@@ -42,7 +42,7 @@ For CLI deployment later, run `supabase link --project-ref <your-project-ref>`, 
 - The receipt opens the actual Solana Devnet transaction. Retrying the same signature returns the same payment and does not reduce the balance twice.
 - A third signed-in wallet cannot read the tab. A disputed charge is visible but never increases the agreed balance.
 
-Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was also checked locally for participant authorization and once-only repayment. The live two-account test above passed. The [public repository](https://github.com/Alike001/tabs) and [Vercel app](https://tabs-weld-theta.vercel.app/) are published. On the Vercel site, the buyer signed in with Phantom, saw the existing $0.75 balance and verified receipt, and connected the same wallet through Pollar. A hosted payment was not repeated. A demo video of at most two minutes is still needed for the Pollar hackathon track.
+Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was also checked locally for participant authorization and once-only repayment. The live two-account test above passed. The [public repository](https://github.com/Alike001/tabs) and [Vercel app](https://tabs-weld-theta.vercel.app/) are published. The hosted buyer previously signed in with Phantom, saw the $0.75 balance and verified receipt, and connected the same wallet through Pollar. The new Home and Accounts interface was checked locally with that existing account; the public bundle was checked after deployment. A hosted payment was not repeated. A demo video of at most two minutes is still needed for the Pollar hackathon track.
 
 ## Public demo deployment
 

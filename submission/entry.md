@@ -24,7 +24,7 @@ The work descriptions, due dates, and buyer decisions are visible only to the tw
 
 - [Open-source repository](https://github.com/Alike001/tabs)
 - [Live Devnet receipt from the full two-account test](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet)
-- [Public Vercel app](https://tabs-weld-theta.vercel.app/) — the first release's buyer sign-in, shared balance, receipt, and Pollar connection were verified on the hosted domain. The finalized payment test used the same backend from localhost. The updated interface is being checked before production release.
+- [Public Vercel app](https://tabs-weld-theta.vercel.app/) — the buyer sign-in, shared balance, receipt, and Pollar connection were verified on the hosted domain. The finalized payment test used the same backend from localhost. The redesigned frontend is deployed; its current public bundle was checked after release.
 - Demo video: add the URL after recording; Pollar requires no more than two minutes.
 
 ## Honest scope
