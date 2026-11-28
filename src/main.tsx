@@ -66,13 +66,13 @@ async function paymentFunction(body: Record<string, unknown>) {
   return data;
 }
 
-function PollarWalletLogin({ onClose }: { onClose: () => void }) {
+function PollarWalletLogin({ onClose, onAuthenticated }: { onClose: () => void; onAuthenticated: () => void }) {
   const { getClient, login, styles, configStatus } = usePollar();
   const [authState, setAuthState] = useState(() => getClient().getAuthState());
   useEffect(() => getClient().onAuthStateChange((next) => {
     setAuthState(next);
-    if (next.step === 'authenticated') onClose();
-  }), [getClient, onClose]);
+    if (next.step === 'authenticated') onAuthenticated();
+  }), [getClient, onAuthenticated]);
   const walletAdapters = getClient().listWalletAdapters().filter((adapter) => adapter.chain === 'SOLANA');
   function close() { getClient().cancelLogin(); onClose(); }
   return <div className="pollar-overlay" onClick={close}>
@@ -109,7 +109,7 @@ function TabsApp() {
   const [storyStep, setStoryStep] = useState(0);
   const [showPollarLogin, setShowPollarLogin] = useState(false);
   const [showCreateTab, setShowCreateTab] = useState(false);
-  const autoSignInAttempt = useRef('');
+  const signInRequested = useRef(false);
   const focusRecordOnOpen = useRef(false);
   const pollarWallet = wallets.find((item) => item.chain === 'SOLANA')?.address ?? '';
   const walletMatched = Boolean(wallet && pollarWallet && wallet === pollarWallet);
@@ -140,9 +140,9 @@ function TabsApp() {
   }, []);
 
   useEffect(() => {
-    if (loading || session || !isAuthenticated || !verified || !pollarWallet || autoSignInAttempt.current === pollarWallet) return;
-    autoSignInAttempt.current = pollarWallet;
-    void run(async () => completeSignIn());
+    if (!signInRequested.current || loading || session || !isAuthenticated || !verified || !pollarWallet) return;
+    signInRequested.current = false;
+    void run(completeSignIn);
   }, [loading, session, isAuthenticated, verified, pollarWallet]);
 
   const loadTabs = useCallback(async () => {
@@ -245,20 +245,21 @@ function TabsApp() {
 
   async function signIn() {
     if (!isAuthenticated) {
+      signInRequested.current = true;
       setShowPollarLogin(true);
       return;
     }
-    autoSignInAttempt.current = pollarWallet;
+    signInRequested.current = false;
     await run(completeSignIn);
   }
 
   async function signOut() {
     await run(async () => {
       setShowPollarLogin(false);
+      signInRequested.current = false;
       await getClient().logout();
       const { error } = await supabase!.auth.signOut();
       if (error) throw error;
-      autoSignInAttempt.current = '';
     });
   }
 
@@ -543,7 +544,7 @@ function TabsApp() {
     <section className="landing-close"><div><p className="eyebrow">START WITH A FRESH TAB</p><h2>One balance. Both sides.</h2><p>No preloaded accounts. Record work, invite the other person, and agree on what is owed together.</p><button className="primary large" onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); void signIn(); }} disabled={busy}>Start a tab <span aria-hidden>↗</span></button></div><div className="close-mark" aria-hidden="true"><span>+</span><span>✓</span><span>−</span><strong>=</strong></div></section>
     <footer className="landing-footer"><span className="brand">tabs<span>.</span></span><span>Solana Devnet · Payments through Pollar</span><a href="https://github.com/Alike001/tabs" target="_blank" rel="noreferrer">Open source ↗</a></footer>
     {inviteToken && <p className="invite-note">Invitation ready. Connect a Solana wallet to review the work.</p>}
-    {showPollarLogin && <PollarWalletLogin onClose={() => setShowPollarLogin(false)} />}
+    {showPollarLogin && <PollarWalletLogin onClose={() => { signInRequested.current = false; setShowPollarLogin(false); }} onAuthenticated={() => setShowPollarLogin(false)} />}
     {notice && <p className="toast" role="status">{notice}</p>}
   </div>;
 
@@ -591,7 +592,7 @@ function TabsApp() {
       </div>
     </main>
     <nav className="mobile-workspace-nav" aria-label="Workspace shortcuts"><button type="button" onClick={openHome} className={page === 'home' ? 'active' : ''}><span aria-hidden>⌂</span>Home</button><button type="button" onClick={openClients} className={page === 'clients' ? 'active' : ''}><span aria-hidden>▤</span>Accounts</button>{page === 'account' && selected ? <a href="#actions"><span aria-hidden>＋</span>{isSeller ? 'Record' : 'Pay'}</a> : <button type="button" onClick={() => { setShowCreateTab(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><span aria-hidden>＋</span>New</button>}</nav>
-    {showPollarLogin && <PollarWalletLogin onClose={() => setShowPollarLogin(false)} />}
+    {showPollarLogin && <PollarWalletLogin onClose={() => { signInRequested.current = false; setShowPollarLogin(false); }} onAuthenticated={() => setShowPollarLogin(false)} />}
     {notice && <p className="toast" role="status"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice('')}>×</button></p>}
   </div>;
 }
