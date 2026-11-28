@@ -17,7 +17,7 @@ The work descriptions, due dates, and buyer decisions are visible only to the tw
 ## How the sponsors are used
 
 - **Solana:** real Circle Devnet USDC transfer, finalized transaction lookup, and an independently checked recipient, buyer, token mint and amount.
-- **Pollar:** both people enter through its external Solana wallet integration; the buyer uses its SDK to send USDC through `sendPayment`. Tabs does not claim Pollar fee sponsorship or fiat payout.
+- **Pollar:** its own login panel connects an installed Solana wallet, and its SDK sends the buyer's USDC repayment through `sendPayment`. Tabs does not claim Pollar fee sponsorship or fiat payout.
 - **Supabase:** Solana wallet sign-in, private hosted Postgres records with participant access rules, and an Edge Function that verifies a payment before the database counts it.
 
 ## Proof for judges
@@ -25,6 +25,7 @@ The work descriptions, due dates, and buyer decisions are visible only to the tw
 - [Open-source repository](https://github.com/Alike001/tabs)
 - [Live Devnet receipt from the full two-account test](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet)
 - [Public Vercel app](https://tabs-weld-theta.vercel.app/) — the buyer sign-in, shared balance, receipt, and Pollar connection were verified on the hosted domain. The finalized payment test used the same backend from localhost. The redesigned frontend is deployed; its current public bundle was checked after release.
+- [Project cover screenshot](landing-16x9.png) — captured from the live hosted app. The two balances in its illustration are labelled as an illustrative example; the actual workspace starts with user-created records.
 - Demo video: add the URL after recording; Pollar requires no more than two minutes.
 
 ## Honest scope
