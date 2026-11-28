@@ -17,3 +17,7 @@ Reference research, 28 November 2026: Refero styles **Qonto — business in moti
 Signature detail: the tab has an **agreement rail**. Each proposed charge starts on the seller side, then joins the shared balance only when the buyer accepts. Payments get a verified chain receipt on the same rail. Disputes remain visible off the agreed balance. This visual structure teaches the product's trust model in seconds.
 
 Tokens: ink `#101716`, canvas `#ffffff`, surface `#f4f6f4`, border `#d9e0dc`, muted `#58706a`, action `#101716`, confirmed status `#137b58`, disputed status `#9b5724`. The green and amber are status only. Mobile layout is one column; desktop uses a restrained 2-column workspace. Focus states use visible ink outlines. No seeded record appears in the signed-in app.
+
+## Product clarity pass, 28 November
+
+The landing now leads with a repeat seller/buyer problem, an original two-sided product illustration, a three-step interactive explanation, and a link to a real Devnet receipt. The image and steps are labelled illustrative; the signed-in product starts empty. Qonto remains the leading visual direction. Trustly contributes checkable proof beside the claim, while Mercury's transfer review reinforces the full recipient, amount, network and confirmation before a payment. The mobile workspace has three anchored destinations for the only three things it currently contains: tabs, activity and the next action. The buyer view explains why sign-in and payment each ask to connect the same wallet.
