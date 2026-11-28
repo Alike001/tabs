@@ -21,6 +21,23 @@ export function outstanding(charges: { status: string; amount_units: string | nu
     - payments.reduce((sum, payment) => sum + BigInt(payment.amount_units), 0n);
 }
 
+/** Repayments settle the oldest accepted work first; pending/disputed work is never owed. */
+export function remainingByCharge(
+  charges: { id: string; status: string; amount_units: string | number; created_at: string }[],
+  payments: { amount_units: string | number }[],
+): Map<string, bigint> {
+  let repaid = payments.reduce((sum, payment) => sum + BigInt(payment.amount_units), 0n);
+  const remaining = new Map<string, bigint>();
+  for (const charge of [...charges].filter((item) => item.status === 'accepted')
+    .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id))) {
+    const amount = BigInt(charge.amount_units);
+    const covered = repaid < amount ? repaid : amount;
+    remaining.set(charge.id, amount - covered);
+    repaid -= covered;
+  }
+  return remaining;
+}
+
 export function shortWallet(value: string): string {
   return value ? `${value.slice(0, 5)}…${value.slice(-5)}` : '';
 }

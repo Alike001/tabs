@@ -1,6 +1,6 @@
 import { formatUsdc, outstanding } from './money.ts';
 
-type ChargeRow = { description: string; amount_units: string | number; status: string; created_at: string };
+type ChargeRow = { description: string; amount_units: string | number; status: string; created_at: string; due_date?: string | null };
 type PaymentRow = { amount_units: string | number; signature: string; created_at: string };
 
 function csvText(value: string): string {
@@ -19,6 +19,7 @@ export function statementCsv(tab: { title: string; seller_wallet: string; buyer_
       type: 'Charge',
       description: charge.description,
       status: charge.status,
+      dueDate: charge.due_date ?? '',
       amount: formatUsdc(charge.amount_units),
       signature: '',
     })),
@@ -27,6 +28,7 @@ export function statementCsv(tab: { title: string; seller_wallet: string; buyer_
       type: 'USDC repayment',
       description: 'Verified Solana payment',
       status: 'verified',
+      dueDate: '',
       amount: formatUsdc(-BigInt(payment.amount_units)),
       signature: payment.signature,
     })),
@@ -39,8 +41,8 @@ export function statementCsv(tab: { title: string; seller_wallet: string; buyer_
     csvRow(['Agreed balance', formatUsdc(outstanding(charges, payments))]),
     csvRow(['Note', 'Only accepted charges count. This is an editable snapshot, not an independently verified backup.']),
     '',
-    csvRow(['Date (UTC)', 'Type', 'Description', 'Status', 'Amount', 'Solana signature']),
-    ...events.map((event) => csvRow([event.at, event.type, event.description, event.status, event.amount, event.signature])),
+    csvRow(['Date (UTC)', 'Type', 'Description', 'Status', 'Due date', 'Amount', 'Solana signature']),
+    ...events.map((event) => csvRow([event.at, event.type, event.description, event.status, event.dueDate, event.amount, event.signature])),
     '',
   ].join('\r\n');
 }
