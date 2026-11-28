@@ -12,6 +12,7 @@ Example: a video editor delivers three $20 clips to an overseas agency. The agen
 - Pollar Testnet Solana wallet connection and Devnet USDC transfer. The connected Pollar wallet must match the Supabase-verified wallet.
 - A server-side payment function creates a short-lived intent before payment, then checks finalized Solana RPC data: buyer signer/source, seller destination, Circle Devnet USDC mint, exact amount, slot, success, and token balance deltas. A unique signature can be applied once.
 - Both participants can inspect the receipt and remaining balance. The app refreshes its shared record every seven seconds.
+- Either participant can download a CSV statement of proposed, accepted and disputed charges plus verified repayments and their Solana signatures. It is an editable snapshot, not an independent backup proof.
 
 The hosted Supabase backend and the two-account flow were tested on 28 November 2026. A fresh seller and buyer created a tab, joined, agreed to a $1 charge, and the buyer repaid $0.25 real Devnet USDC. Both accounts showed $0.75 and the same verified [Solana receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet). Rechecking that receipt kept the balance at $0.75.
 
@@ -50,4 +51,4 @@ Allow the exact deployed Vercel **origin** in the Pollar Testnet app's domains, 
 
 ## Limits
 
-Tabs records voluntary agreements; it does not enforce repayment or reverse a Solana transfer. Tab details remain in a private Supabase database, not onchain. Only the USDC payment is onchain. The current MVP uses external Phantom wallets and Devnet test tokens; it does not claim fee sponsorship, fiat payout, voice integration, or independent recovery. A payment sent without a usable signature needs manual review; do not send a second payment while it is unresolved.
+Tabs records voluntary agreements; it does not enforce repayment or reverse a Solana transfer. Tab details remain in a private Supabase database, not onchain. Only the USDC payment is onchain. The current MVP requires Phantom for wallet sign-in and a second Pollar connection with the **same** wallet for payment; this is real onboarding friction. It uses Devnet test tokens and does not claim fee sponsorship, fiat payout, voice integration, or independent recovery. A payment sent without a usable signature needs manual review; do not send a second payment while it is unresolved.

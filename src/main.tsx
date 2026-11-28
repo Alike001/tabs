@@ -4,6 +4,7 @@ import { createClient, FunctionsHttpError, type Session } from '@supabase/supaba
 import { PollarProvider, usePollar } from '@pollar/react';
 import { solanaWalletStandardAdapters } from '@pollar/solana-wallet-standard-adapter';
 import { formatUsdc, outstanding, parseUsdc, shortWallet } from './money';
+import { statementCsv } from './statement';
 import '@pollar/react/styles.css';
 import './style.css';
 
@@ -291,6 +292,21 @@ function TabsApp() {
     });
   }
 
+  function downloadStatement() {
+    if (!selected) return;
+    const csv = statementCsv(selected, charges, payments);
+    const blobUrl = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    const name = selected.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tab';
+    link.href = blobUrl;
+    link.download = `tabs-${name}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    setNotice('Statement downloaded. It is an editable snapshot; use Solana links to inspect payment receipts.');
+  }
+
   const activity = useMemo(() => [
     ...charges.map((charge) => ({ kind: 'charge' as const, at: charge.created_at, charge })),
     ...payments.map((payment) => ({ kind: 'payment' as const, at: payment.created_at, payment })),
@@ -343,7 +359,7 @@ function TabsApp() {
         {selected && <>
           <header className="tab-header"><div><p className="eyebrow">{isSeller ? 'SELLER VIEW' : 'BUYER VIEW'} · PRIVATE USDC TAB</p><h1>{selected.title}</h1><p className="tab-meta">Seller {shortWallet(selected.seller_wallet)} {selected.buyer_wallet ? ` · Buyer ${shortWallet(selected.buyer_wallet)}` : ' · Awaiting buyer'}</p></div><div className="balance-card"><span>Agreed balance</span><strong>{formatUsdc(agreed)}</strong><small>{charges.filter((charge) => charge.status === 'proposed').length} awaiting decision</small></div></header>
           {isSeller && selected.invite_token && <section className="invite-card"><div><span className="eyebrow">NEXT STEP</span><h2>Invite your buyer</h2><p>The buyer signs in with a different Solana wallet. The link works once.</p><code>{`${location.origin}${appPath}?invite=${selected.invite_token}`}</code></div><button className="outline" onClick={() => void shareInvite(selected)}>Share invitation</button></section>}
-          <div className="workspace-grid"><section className="ledger-panel" id="activity"><div className="section-heading"><div><span className="eyebrow">AGREEMENT RAIL</span><h2>Activity</h2></div><span className="muted">{activity.length} entries</span></div>
+          <div className="workspace-grid"><section className="ledger-panel" id="activity"><div className="section-heading"><div><span className="eyebrow">AGREEMENT RAIL</span><h2>Activity</h2></div><div className="section-tools"><span className="muted">{activity.length} entries</span>{activity.length > 0 && <button type="button" className="export-button" onClick={downloadStatement}>Download statement ↧</button>}</div></div>
             {activity.length === 0 && <div className="empty-state"><span className="empty-mark">↔</span><h3>Nothing agreed yet</h3><p>The seller proposes the first charge. It appears here for both people.</p></div>}
             <div className="activity-list">{activity.map((entry) => entry.kind === 'charge' ? <article className="activity-item" key={entry.charge.id}><span className={`rail-dot ${entry.charge.status}`} /><div><div className="activity-title"><strong>{entry.charge.description}</strong><span className={`status ${entry.charge.status}`}>{entry.charge.status}</span></div><small>Seller charge · {new Date(entry.at).toLocaleDateString()}</small>{isBuyer && entry.charge.status === 'proposed' && <div className="decision-actions"><button className="primary small" onClick={() => void respond(entry.charge, true)} disabled={busy}>Accept charge</button><button className="outline small" onClick={() => void respond(entry.charge, false)} disabled={busy}>Dispute</button></div>}</div><b className="activity-amount">+{formatUsdc(entry.charge.amount_units)}</b></article>
               : <article className="activity-item" key={entry.payment.id}><span className="rail-dot paid">✓</span><div><div className="activity-title"><strong>USDC repayment</strong><span className="status verified">Verified</span></div><small>Solana slot {entry.payment.slot} · {new Date(entry.at).toLocaleDateString()}</small><a className="receipt-link" href={`https://explorer.solana.com/tx/${entry.payment.signature}?cluster=devnet`} target="_blank" rel="noreferrer">View on Solana ↗</a><button type="button" className="receipt-recheck" onClick={() => void recheckReceipt(entry.payment)} disabled={busy}>Recheck receipt</button></div><b className="activity-amount">−{formatUsdc(entry.payment.amount_units)}</b></article>)}</div>

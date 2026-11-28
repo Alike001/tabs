@@ -21,3 +21,5 @@ Tokens: ink `#101716`, canvas `#ffffff`, surface `#f4f6f4`, border `#d9e0dc`, mu
 ## Product clarity pass, 28 November
 
 The landing now leads with a repeat seller/buyer problem, an original two-sided product illustration, a three-step interactive explanation, and a link to a real Devnet receipt. The image and steps are labelled illustrative; the signed-in product starts empty. Qonto remains the leading visual direction. Trustly contributes checkable proof beside the claim, while Mercury's transfer review reinforces the full recipient, amount, network and confirmation before a payment. The mobile workspace has three anchored destinations for the only three things it currently contains: tabs, activity and the next action. The buyer view explains why sign-in and payment each ask to connect the same wallet.
+
+Both participants can download an editable CSV statement showing every charge decision and verified payment signature. This supports the exact reconciliation problem while remaining distinct from an independently verifiable backup, which is not shipped.
