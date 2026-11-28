@@ -1,6 +1,6 @@
 # Tabs two-minute demo plan
 
-Record the real hosted app with two browser profiles and two funded Devnet wallets. Use fresh app data and a fresh Solana payment. The total video must be **under 2:00** for the Pollar track.
+Record the real hosted app with two browser profiles or two Phantom accounts switched sequentially. Only the buyer needs funded Devnet USDC and SOL for the transfer. Use fresh app data and a fresh Solana payment. The total video must be **under 2:00** for the Pollar track.
 
 | Time | Screen and action | Spoken point |
 |---|---|---|
