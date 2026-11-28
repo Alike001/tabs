@@ -1,5 +1,14 @@
 # Tabs submission copy
 
+## Submission fields
+
+- **Project:** Tabs
+- **Live app:** https://tabs-weld-theta.vercel.app/
+- **Public repository:** https://github.com/Alike001/tabs
+- **Cover:** [`landing-16x9.png`](landing-16x9.png)
+- **Tracks to select:** Best App Overall on Solana; Best Solana app powered by Pollar; Best Solana app using Supabase.
+- **Demo video:** add a public link after the under-two-minute edit is ready. This is the remaining Pollar qualification item.
+
 ## Project name
 
 Tabs
