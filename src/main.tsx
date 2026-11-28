@@ -180,8 +180,15 @@ function TabsApp() {
     const address = await adapter.getPublicKey();
     if (!address || address !== pollarWallet) throw new Error('The connected wallet changed. Reconnect it before opening Tabs.');
     const walletForSignIn = {
-      publicKey: { toBase58: () => address },
-      signMessage: async (message: Uint8Array) => (await adapter.signMessage(message)).signature,
+      signIn: async (input: Parameters<SolanaWalletStandardAdapter['signIn']>[0]) => {
+        const signed = await adapter.signIn(input);
+        if (signed.account.address !== address) throw new Error('The signing wallet changed. Reconnect it before opening Tabs.');
+        return {
+          account: { ...signed.account, chains: ['solana:devnet'] as const, features: ['solana:signIn'] as const },
+          signedMessage: signed.signedMessage,
+          signature: signed.signature,
+        };
+      },
     };
     const { error } = await supabase.auth.signInWithWeb3({
       chain: 'solana', wallet: walletForSignIn,
