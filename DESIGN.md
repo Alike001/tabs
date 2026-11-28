@@ -24,6 +24,12 @@ The landing now leads with a repeat seller/buyer problem, an original two-sided 
 
 The workspace now leads with what each person needs to decide: balance, buyer approvals, unpaid work past its due date, and the next action. The seller can capture work before sending the invitation, then share a reminder from the live tab once the buyer has agreed. Technical payment details remain available behind a disclosure while the amount, recipient, and Devnet network stay visible at review.
 
-The signed-in layout has its own navigation and larger type so a user can locate the overview, work history, and current action without scanning a long ledger. The relationship state sits beside the tab title. The buyer can fill the full amount with one click while keeping partial payment available.
+The signed-in layout has a compact tab switcher and its own section navigation. The current balance gets the largest type and sits beside a direct next-action button; approvals, due amounts, and verified repayments sit below it. The relationship state sits beside the tab title. The buyer can fill the full amount with one click while keeping partial payment available. On narrow screens, the new-tab form stays collapsed once an account exists so it does not push the balance out of view.
 
 Both participants can download an editable CSV statement showing every charge decision and verified payment signature. This supports the exact reconciliation problem while remaining distinct from an independently verifiable backup, which is not shipped.
+
+## Signed-in product flow
+
+The first signed-in screen is a private overview across real client accounts. The seller sees the total accepted and unpaid amount, past-due and coming-due amounts, work awaiting buyer approval, verified USDC received, and a list of clients ordered by attention. A buyer-only user sees the same structure for their obligations; a user with both roles sees buyer accounts in a separate group. No example customers or balances are loaded into the app. The client list comes before secondary totals on a narrow phone screen.
+
+Opening a client reveals the existing shared agreement rail: proposed work, buyer decision, verified repayment, remaining balance, and the next relevant action. This keeps the all-client question separate from a single relationship's detail. The signed-in language uses “client account” and “shared account” where those terms explain the workflow; the product name remains Tabs.

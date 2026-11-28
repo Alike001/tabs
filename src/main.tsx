@@ -72,6 +72,9 @@ function TabsApp() {
   const [wallet, setWallet] = useState('');
   const [tabs, setTabs] = useState<Tab[]>([]);
   const [selectedId, setSelectedId] = useState('');
+  const [page, setPage] = useState<'home' | 'account'>('home');
+  const [overviewCharges, setOverviewCharges] = useState<Charge[]>([]);
+  const [overviewPayments, setOverviewPayments] = useState<Payment[]>([]);
   const [charges, setCharges] = useState<Charge[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [intents, setIntents] = useState<Intent[]>([]);
@@ -87,6 +90,7 @@ function TabsApp() {
   const [loading, setLoading] = useState(true);
   const [storyStep, setStoryStep] = useState(0);
   const [showWalletChoices, setShowWalletChoices] = useState(false);
+  const [showCreateTab, setShowCreateTab] = useState(false);
   const autoSignInAttempt = useRef('');
   const pollarWallet = wallets.find((item) => item.chain === 'SOLANA')?.address ?? '';
   const walletMatched = Boolean(wallet && pollarWallet && wallet === pollarWallet);
@@ -95,6 +99,7 @@ function TabsApp() {
   const isSeller = Boolean(selected && session && selected.seller_user_id === session.user.id);
   const isBuyer = Boolean(selected && session && selected.buyer_user_id === session.user.id);
   const agreed = outstanding(charges, payments);
+  const paidTotal = payments.reduce((sum, payment) => sum + BigInt(payment.amount_units), 0n);
   const remainingCharges = useMemo(() => remainingByCharge(charges, payments), [charges, payments]);
   const today = localDay(new Date());
   const nextWeek = localDay(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
@@ -125,10 +130,22 @@ function TabsApp() {
     if (!supabase || !session) return;
     const { data, error } = await supabase.from('tabs').select('*').order('created_at', { ascending: false });
     if (error) throw error;
-    setTabs((data ?? []) as Tab[]);
+    const visibleTabs = (data ?? []) as Tab[];
+    setTabs(visibleTabs);
     const linkedTab = new URL(location.href).searchParams.get('tab');
     setSelectedId((current) => current && data?.some((tab) => tab.id === current) ? current
       : linkedTab && data?.some((tab) => tab.id === linkedTab) ? linkedTab : data?.[0]?.id ?? '');
+    if (linkedTab && visibleTabs.some((tab) => tab.id === linkedTab)) setPage('account');
+    if (visibleTabs.length === 0) { setOverviewCharges([]); setOverviewPayments([]); return; }
+    const ids = visibleTabs.map((tab) => tab.id);
+    const [chargeResult, paymentResult] = await Promise.all([
+      supabase.from('tab_charges').select('*').in('tab_id', ids).order('created_at'),
+      supabase.from('tab_payments').select('*').in('tab_id', ids).order('created_at'),
+    ]);
+    const overviewError = chargeResult.error ?? paymentResult.error;
+    if (overviewError) throw overviewError;
+    setOverviewCharges((chargeResult.data ?? []) as Charge[]);
+    setOverviewPayments((paymentResult.data ?? []) as Payment[]);
   }, [session]);
 
   const loadDetails = useCallback(async (tabId: string) => {
@@ -146,7 +163,7 @@ function TabsApp() {
   }, [session]);
 
   useEffect(() => {
-    if (!supabase || !session) { setWallet(''); setTabs([]); setSelectedId(''); setCharges([]); setPayments([]); return; }
+    if (!supabase || !session) { setWallet(''); setTabs([]); setSelectedId(''); setPage('home'); setCharges([]); setPayments([]); setOverviewCharges([]); setOverviewPayments([]); return; }
     void supabase.auth.getUser().then(({ data, error }) => {
       if (error) setNotice(`Wallet identity check: ${error.message}`);
       setWallet(walletFromUser(data.user));
@@ -224,15 +241,29 @@ function TabsApp() {
     });
   }
 
+  function openHome() {
+    history.replaceState(null, '', appPath);
+    setPage('home');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openAccount(tabId: string) {
+    history.replaceState(null, '', `${appPath}?tab=${tabId}`);
+    setSelectedId(tabId);
+    setPage('account');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   async function createTab(event: React.FormEvent) {
     event.preventDefault();
     await run(async () => {
       const { data, error } = await supabase!.rpc('create_tab', { p_title: title.trim() });
       if (error) throw error;
       setTitle('');
+      setShowCreateTab(false);
       await loadTabs();
-      setSelectedId(data.id);
-      setNotice('Tab created. Send the invitation link to your buyer.');
+      openAccount(data.id);
+      setNotice('Account created. Record the first piece of work, then invite your buyer.');
     });
   }
 
@@ -243,7 +274,7 @@ function TabsApp() {
       if (error) throw error;
       history.replaceState(null, '', `${appPath}?tab=${data.id}`);
       await loadTabs();
-      setSelectedId(data.id);
+      openAccount(data.id);
       setNotice('You joined this tab. Charges still need your approval.');
     });
   }
@@ -288,6 +319,7 @@ function TabsApp() {
       if (error) throw error;
       setDescription(''); setChargeAmount(''); setChargeDueDate('');
       await loadDetails(selected!.id);
+      await loadTabs();
       setNotice(selected!.buyer_user_id ? 'Work sent for buyer approval. It is not owed yet.' : 'Work saved. Share the invitation so your buyer can review it.');
     });
   }
@@ -297,6 +329,7 @@ function TabsApp() {
       const { error } = await supabase!.rpc('respond_charge', { p_charge_id: charge.id, p_accept: accept });
       if (error) throw error;
       await loadDetails(selected!.id);
+      await loadTabs();
       setNotice(accept ? 'Charge accepted into the shared balance.' : 'Charge disputed and kept out of the balance.');
     });
   }
@@ -320,6 +353,7 @@ function TabsApp() {
     if (result.status === 'verified' || result.status === 'already_verified') {
       setActiveIntent(null); setManualSignature(''); setPayAmount('');
       await loadDetails(intent.tab_id);
+      await loadTabs();
       setNotice('Payment verified on Solana. Both sides now see the updated balance.');
     } else {
       setNotice(result.message ?? 'Verification is pending. Retry this signature; do not pay again.');
@@ -384,6 +418,37 @@ function TabsApp() {
     ...charges.map((charge) => ({ kind: 'charge' as const, at: charge.created_at, charge })),
     ...payments.map((payment) => ({ kind: 'payment' as const, at: payment.created_at, payment })),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)), [charges, payments]);
+  const accountRows = useMemo(() => tabs.map((tab) => {
+    const accountCharges = overviewCharges.filter((charge) => charge.tab_id === tab.id);
+    const accountPayments = overviewPayments.filter((payment) => payment.tab_id === tab.id);
+    const remaining = remainingByCharge(accountCharges, accountPayments);
+    const acceptedUnpaid = accountCharges.filter((charge) => charge.status === 'accepted' && (remaining.get(charge.id) ?? 0n) > 0n);
+    return {
+      tab,
+      balance: outstanding(accountCharges, accountPayments),
+      pending: accountCharges.filter((charge) => charge.status === 'proposed').length,
+      overdue: acceptedUnpaid.filter((charge) => charge.due_date && charge.due_date < today)
+        .reduce((sum, charge) => sum + (remaining.get(charge.id) ?? 0n), 0n),
+      dueSoon: acceptedUnpaid.filter((charge) => charge.due_date && charge.due_date >= today && charge.due_date <= nextWeek)
+        .reduce((sum, charge) => sum + (remaining.get(charge.id) ?? 0n), 0n),
+      paid: accountPayments.reduce((sum, payment) => sum + BigInt(payment.amount_units), 0n),
+    };
+  }), [tabs, overviewCharges, overviewPayments, today, nextWeek]);
+  const byAttention = (a: typeof accountRows[number], b: typeof accountRows[number]) => {
+    const aUrgent = a.overdue > 0n ? 2 : a.pending > 0 ? 1 : 0;
+    const bUrgent = b.overdue > 0n ? 2 : b.pending > 0 ? 1 : 0;
+    return bUrgent - aUrgent || Number(a.balance < b.balance) - Number(a.balance > b.balance) || a.tab.title.localeCompare(b.tab.title);
+  };
+  const sellerRows = accountRows.filter((row) => row.tab.seller_user_id === session?.user.id).sort(byAttention);
+  const buyerRows = accountRows.filter((row) => row.tab.buyer_user_id === session?.user.id).sort(byAttention);
+  const homeIsSeller = sellerRows.length > 0 || buyerRows.length === 0;
+  const homeRows = homeIsSeller ? sellerRows : buyerRows;
+  const otherRows = homeIsSeller ? buyerRows : [];
+  const homeBalance = homeRows.reduce((sum, row) => sum + row.balance, 0n);
+  const homeOverdue = homeRows.reduce((sum, row) => sum + row.overdue, 0n);
+  const homeDueSoon = homeRows.reduce((sum, row) => sum + row.dueSoon, 0n);
+  const homePending = homeRows.reduce((sum, row) => sum + row.pending, 0);
+  const homePaid = homeRows.reduce((sum, row) => sum + row.paid, 0n);
   const proposedCount = charges.filter((charge) => charge.status === 'proposed').length;
   const nextAction = !selected ? 'Start a tab for a repeat client, or open an invitation you received.'
     : isSeller && !selected.buyer_user_id && proposedCount > 0 ? 'Your work is saved. Invite your buyer to review it.'
@@ -394,6 +459,16 @@ function TabsApp() {
     : proposedCount > 0 ? 'Review the proposed charge below. Accept it or dispute it before paying.'
     : agreed > 0n ? 'You can pay part or all of the agreed balance in Devnet USDC.'
     : 'Your seller can propose work here. Nothing is owed until you accept it.';
+  const nextActionLink = isBuyer && proposedCount > 0 ? '#activity'
+    : isSeller && !selected?.buyer_user_id && proposedCount > 0 ? '#invite-buyer'
+    : isSeller && proposedCount > 0 ? '#activity'
+    : isSeller && overdue.length > 0 ? '#follow-up'
+    : isBuyer && agreed <= 0n ? '#activity' : '#actions';
+  const nextActionLabel = isBuyer && proposedCount > 0 ? 'Review the work'
+    : isBuyer ? agreed > 0n ? 'Go to payment' : 'View work history'
+    : isSeller && !selected?.buyer_user_id && proposedCount > 0 ? 'Invite your buyer'
+    : isSeller && proposedCount > 0 ? 'See the work'
+    : isSeller && overdue.length > 0 ? 'Share reminder' : 'Record work';
 
   if (loading) return <main className="loading-screen">Opening Tabs…</main>;
   if (!session) return <div className="site">
@@ -423,23 +498,30 @@ function TabsApp() {
   return <div className="site workspace">
     <nav className="nav"><a className="brand" href={appPath}>tabs<span>.</span></a><div className="nav-right"><span className="network-pill">Devnet</span><span className="wallet-label">{shortWallet(wallet)}</span><button className="text-button" onClick={() => void signOut()}>Sign out</button></div></nav>
     <main className="app-shell">
-      <aside className="sidebar" id="your-tabs"><div className="side-home"><span className="eyebrow">YOUR WORKSPACE</span><strong>{isSeller ? 'Seller account' : isBuyer ? 'Buyer account' : 'Private tabs'}</strong></div>
-        {selected && <nav className="side-nav" aria-label="Tab sections"><a href="#overview"><span aria-hidden>◫</span> Overview</a><a href="#activity"><span aria-hidden>≡</span> Work & payments</a><a href="#actions"><span aria-hidden>↗</span> Your action</a></nav>}
-        <div className="sidebar-title"><span>YOUR SHARED TABS</span><small>{tabs.length}</small></div>
+      <aside className="sidebar" id="your-tabs"><button type="button" className={`side-home ${page === 'home' ? 'active' : ''}`} onClick={openHome}><span className="eyebrow">YOUR WORKSPACE</span><strong>Home <span aria-hidden>↗</span></strong></button>
+        {page === 'account' && selected && <nav className="side-nav" aria-label="Account sections"><a href="#overview"><span aria-hidden>◫</span> Overview</a><a href="#activity"><span aria-hidden>≡</span> Work & payments</a><a href="#actions"><span aria-hidden>↗</span> Your action</a></nav>}
+        <div className="sidebar-title"><span>YOUR ACCOUNTS</span><small>{tabs.length}</small></div>
         {tabs.length === 0 && <p className="empty-sidebar">Start as a seller or join with an invitation link.</p>}
-        <div className="tab-list">{tabs.map((tab) => <button key={tab.id} className={`tab-list-item ${selectedId === tab.id ? 'active' : ''}`} onClick={() => setSelectedId(tab.id)}><strong>{tab.title}</strong><small>{tab.buyer_user_id ? 'Shared with buyer' : 'Waiting for buyer'}</small></button>)}</div>
-        <form className="sidebar-create" onSubmit={(event) => void createTab(event)}><label htmlFor="tab-title">New client tab</label><input id="tab-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Editing for Acme" minLength={2} maxLength={80} required /><button className="primary" disabled={busy}>Create tab</button></form>
+        <div className="tab-list">{tabs.map((tab) => <button key={tab.id} className={`tab-list-item ${page === 'account' && selectedId === tab.id ? 'active' : ''}`} onClick={() => openAccount(tab.id)}><strong>{tab.title}</strong><small>{tab.seller_user_id === session.user.id ? tab.buyer_user_id ? 'Buyer joined' : 'Invite your buyer' : 'Your seller'}</small></button>)}</div>
+        {tabs.length > 0 && !showCreateTab ? <button className="new-tab-trigger" type="button" onClick={() => setShowCreateTab(true)}>+ New account</button> : <form className="sidebar-create" onSubmit={(event) => void createTab(event)}><label htmlFor="tab-title">New client account</label><input id="tab-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Editing for Acme" minLength={2} maxLength={80} required /><button className="primary" disabled={busy}>Create account</button>{tabs.length > 0 && <button className="cancel-create" type="button" onClick={() => { setShowCreateTab(false); setTitle(''); }}>Cancel</button>}</form>}
       </aside>
       <div className="content">
-        {!selected && <section className="next-action" id="next-action"><span className="eyebrow">YOUR NEXT STEP</span><p>{nextAction}</p></section>}
         {inviteToken && <section className="invite-banner"><div><span className="eyebrow">Buyer invitation</span><h2>Join a shared tab</h2><p>You will see proposed charges before deciding what you owe.</p></div><button className="primary" onClick={() => void joinTab()} disabled={busy}>Join tab</button></section>}
-        {!selected && <section className="welcome"><span className="eyebrow">START HERE</span><h1>Give the next job a clear record.</h1><p>Create a tab for a repeat client. Record the work first, then invite your buyer to approve it. No records are preloaded.</p></section>}
-        {selected && <>
+        {page === 'home' && <>
+          <header className="home-heading"><div><span className="eyebrow">{homeIsSeller ? 'SELLER HOME' : 'BUYER HOME'} · SOLANA DEVNET</span><h1>{homeIsSeller ? 'Your work, at a glance.' : 'Your payments, at a glance.'}</h1><p>{homeIsSeller ? 'See every client balance, what needs approval, and what is due.' : 'See the work you agreed to and what is still left to pay.'}</p></div></header>
+          <section className="home-balance" aria-label="All account balances"><div><span className="eyebrow">{homeIsSeller ? 'OWED TO YOU · AGREED WORK' : 'YOU STILL OWE · AGREED WORK'}</span><strong>{formatUsdc(homeBalance)}</strong><p>Across {homeRows.length} {homeRows.length === 1 ? 'account' : 'accounts'}. Only buyer-approved work counts; verified payments are deducted.</p></div><span className="home-balance-symbol" aria-hidden>↗</span></section>
+          <section className="home-metrics" aria-label="What needs attention"><div><span>Past due</span><strong>{formatUsdc(homeOverdue)}</strong><small>Agreed work after its due date</small></div><div><span>Due in 7 days</span><strong>{formatUsdc(homeDueSoon)}</strong><small>Agreed work coming due</small></div><div><span>{homeIsSeller ? 'Waiting on buyers' : 'Waiting for your review'}</span><strong>{homePending}</strong><small>Proposed work outside the balance</small></div><div><span>USDC {homeIsSeller ? 'received' : 'paid'}</span><strong>{formatUsdc(homePaid)}</strong><small>Verified on Solana</small></div></section>
+          <section className="home-accounts" id="accounts"><div className="home-section-heading"><div><span className="eyebrow">{homeIsSeller ? 'YOUR CLIENTS' : 'YOUR SELLERS'}</span><h2>{homeIsSeller ? 'Client accounts' : 'Shared accounts'}</h2></div><small>{homeRows.length} {homeRows.length === 1 ? 'account' : 'accounts'}</small></div>
+            {homeRows.length === 0 ? <div className="home-empty"><div className="home-empty-mark" aria-hidden>＋</div><h3>{homeIsSeller ? 'Record the first job.' : 'No shared accounts yet.'}</h3><p>{homeIsSeller ? 'Create a client account, note the work and price, then invite the buyer to review it.' : 'Open an invitation from a seller to review work and keep payments clear.'}</p>{homeIsSeller && <button type="button" className="primary" onClick={() => { setShowCreateTab(true); document.getElementById('tab-title')?.focus(); }}>Create a client account ↗</button>}</div> : <div className="home-account-list">{homeRows.map((row) => <button type="button" className="home-account-row" key={row.tab.id} onClick={() => openAccount(row.tab.id)}><span className="home-account-avatar" aria-hidden>{row.tab.title.trim().charAt(0).toUpperCase()}</span><span className="home-account-name"><strong>{row.tab.title}</strong><small>{row.tab.buyer_user_id ? row.overdue > 0n ? `${formatUsdc(row.overdue)} past due` : row.pending > 0 ? `${row.pending} ${row.pending === 1 ? 'charge' : 'charges'} to review` : 'Shared account' : 'Buyer not invited yet'}</small></span><span className="home-account-amount"><strong>{formatUsdc(row.balance)}</strong><small>Agreed and unpaid</small></span><span className="home-account-arrow" aria-hidden>→</span></button>)}</div>}</section>
+          {otherRows.length > 0 && <section className="home-accounts secondary"><div className="home-section-heading"><div><span className="eyebrow">WHERE YOU ARE THE BUYER</span><h2>Work to review and pay</h2></div></div><div className="home-account-list">{otherRows.map((row) => <button type="button" className="home-account-row" key={row.tab.id} onClick={() => openAccount(row.tab.id)}><span className="home-account-avatar" aria-hidden>{row.tab.title.trim().charAt(0).toUpperCase()}</span><span className="home-account-name"><strong>{row.tab.title}</strong><small>{row.pending > 0 ? `${row.pending} ${row.pending === 1 ? 'charge' : 'charges'} to review` : 'Shared account'}</small></span><span className="home-account-amount"><strong>{formatUsdc(row.balance)}</strong><small>Agreed and unpaid</small></span><span className="home-account-arrow" aria-hidden>→</span></button>)}</div></section>}
+        </>}
+        {page === 'account' && selected && <>
+          <button className="back-home" type="button" onClick={openHome}>← All accounts</button>
           <header className="tab-header" id="overview"><div><p className="eyebrow">{isSeller ? 'SELLER VIEW' : 'BUYER VIEW'} · PRIVATE USDC TAB</p><h1>{selected.title}</h1><p className="tab-meta">Seller {shortWallet(selected.seller_wallet)} {selected.buyer_wallet ? ` · Buyer ${shortWallet(selected.buyer_wallet)}` : ' · Awaiting buyer'}</p></div><span className={`relationship-state ${selected.buyer_user_id ? 'shared' : ''}`}>{selected.buyer_user_id ? '● Shared with buyer' : '○ Waiting for buyer'}</span></header>
-          <section className="next-action" id="next-action"><span className="eyebrow">YOUR NEXT STEP</span><p>{nextAction}</p></section>
-          <section className="overview-strip" aria-label="Tab at a glance"><div><span>Still to pay</span><strong>{formatUsdc(agreed)}</strong><small>Accepted work minus verified payments</small></div><div><span>Needs approval</span><strong>{proposedCount}</strong><small>{isSeller ? 'Waiting for your buyer' : 'Review before paying'}</small></div><div><span>{overdue.length ? 'Past due' : 'Due next 7 days'}</span><strong>{formatUsdc(overdue.length ? overdueAmount : dueSoonAmount)}</strong><small>{overdue.length ? `${overdue.length} accepted ${overdue.length === 1 ? 'charge' : 'charges'}` : dueSoon.length ? `${dueSoon.length} ${dueSoon.length === 1 ? 'charge' : 'charges'} coming due` : 'No upcoming due dates'}</small></div></section>
-          {isSeller && selected.invite_token && <section className="invite-card"><div><span className="eyebrow">WHEN YOU ARE READY</span><h2>Invite your buyer</h2><p>{proposedCount ? 'Your saved work will be ready for their review.' : 'You can record work first, then send the link.'} The link works once.</p><code>{`${location.origin}${appPath}?invite=${selected.invite_token}`}</code></div><button className="outline" onClick={() => void shareInvite(selected)}>Share invitation</button></section>}
-          {isSeller && selected.buyer_user_id && agreed > 0n && <section className={`follow-up-card ${overdue.length ? 'late' : ''}`}><div><span className="eyebrow">KEEP THE CONVERSATION CLEAR</span><h2>{overdue.length ? `${formatUsdc(overdueAmount)} past due` : dueSoon.length ? `${formatUsdc(dueSoonAmount)} due soon` : 'A clear reminder, when needed'}</h2><p>Share the agreed balance and a link to the same record your buyer sees.</p></div><button className="outline" onClick={() => void shareReminder()}>Share reminder</button></section>}
+          <section className="balance-hero" id="next-action" aria-label="Balance and next step"><div className="balance-hero-total"><span className="eyebrow">AGREED AND UNPAID</span><strong>{formatUsdc(agreed)}</strong><p>Accepted work, less verified USDC payments.</p></div><div className="balance-hero-next"><span className="eyebrow">YOUR NEXT STEP</span><p>{nextAction}</p><a className="primary" href={nextActionLink}>{nextActionLabel} <span aria-hidden>↗</span></a></div></section>
+          <section className="overview-strip" aria-label="Tab at a glance"><div><span>Needs approval</span><strong>{proposedCount}</strong><small>{isSeller ? 'Waiting for your buyer' : 'Review before paying'}</small></div><div><span>{overdue.length ? 'Past due' : 'Due next 7 days'}</span><strong>{formatUsdc(overdue.length ? overdueAmount : dueSoonAmount)}</strong><small>{overdue.length ? `${overdue.length} accepted ${overdue.length === 1 ? 'charge' : 'charges'}` : dueSoon.length ? `${dueSoon.length} ${dueSoon.length === 1 ? 'charge' : 'charges'} coming due` : 'No upcoming due dates'}</small></div><div><span>USDC received</span><strong>{formatUsdc(paidTotal)}</strong><small>Verified payments on Solana</small></div></section>
+          {isSeller && selected.invite_token && <section className="invite-card" id="invite-buyer"><div><span className="eyebrow">WHEN YOU ARE READY</span><h2>Invite your buyer</h2><p>{proposedCount ? 'Your saved work will be ready for their review.' : 'You can record work first, then send the link.'} The link works once.</p><code>{`${location.origin}${appPath}?invite=${selected.invite_token}`}</code></div><button className="outline" onClick={() => void shareInvite(selected)}>Share invitation</button></section>}
+          {isSeller && selected.buyer_user_id && agreed > 0n && <section className={`follow-up-card ${overdue.length ? 'late' : ''}`} id="follow-up"><div><span className="eyebrow">KEEP THE CONVERSATION CLEAR</span><h2>{overdue.length ? `${formatUsdc(overdueAmount)} past due` : dueSoon.length ? `${formatUsdc(dueSoonAmount)} due soon` : 'A clear reminder, when needed'}</h2><p>Share the agreed balance and a link to the same record your buyer sees.</p></div><button className="outline" onClick={() => void shareReminder()}>Share reminder</button></section>}
           <div className="workspace-grid"><section className="ledger-panel" id="activity"><div className="section-heading"><div><span className="eyebrow">WHAT HAPPENED</span><h2>Shared history</h2></div><div className="section-tools"><span className="muted">{activity.length} entries</span>{activity.length > 0 && <button type="button" className="export-button" onClick={downloadStatement}>Download statement ↧</button>}</div></div>
             {activity.length === 0 && <div className="empty-state"><span className="empty-mark">↔</span><h3>Nothing agreed yet</h3><p>The seller proposes the first charge. It appears here for both people.</p></div>}
             <div className="activity-list">{activity.map((entry) => entry.kind === 'charge' ? <article className="activity-item" key={entry.charge.id}><span className={`rail-dot ${entry.charge.status}`} /><div><div className="activity-title"><strong>{entry.charge.description}</strong><span className={`status ${entry.charge.status}`}>{entry.charge.status === 'proposed' ? 'Needs approval' : entry.charge.status}</span></div><small>Work recorded · {new Date(entry.at).toLocaleDateString()}{entry.charge.due_date ? ` · Due ${dateLabel(entry.charge.due_date)}` : ''}</small>{entry.charge.status === 'accepted' && entry.charge.due_date && entry.charge.due_date < today && (remainingCharges.get(entry.charge.id) ?? 0n) > 0n && <span className="due-flag">Past due · {formatUsdc(remainingCharges.get(entry.charge.id) ?? 0n)} left</span>}{isBuyer && entry.charge.status === 'proposed' && <div className="decision-actions"><button className="primary small" onClick={() => void respond(entry.charge, true)} disabled={busy}>Accept work</button><button className="outline small" onClick={() => void respond(entry.charge, false)} disabled={busy}>Dispute</button></div>}</div><b className="activity-amount">+{formatUsdc(entry.charge.amount_units)}</b></article>
@@ -453,7 +535,7 @@ function TabsApp() {
         </>}
       </div>
     </main>
-    <nav className="mobile-workspace-nav" aria-label="Workspace shortcuts"><a href="#your-tabs"><span aria-hidden>▦</span>Tabs</a><a href={selected ? '#activity' : '#next-action'}><span aria-hidden>≡</span>Activity</a><a href={selected ? '#actions' : '#next-action'}><span aria-hidden>↗</span>Next step</a></nav>
+    <nav className="mobile-workspace-nav" aria-label="Workspace shortcuts"><button type="button" onClick={openHome} className={page === 'home' ? 'active' : ''}><span aria-hidden>⌂</span>Home</button><a href="#your-tabs"><span aria-hidden>▦</span>Accounts</a>{page === 'account' && selected ? <a href="#actions"><span aria-hidden>↗</span>Next step</a> : <a href="#accounts"><span aria-hidden>≡</span>Balances</a>}</nav>
     {notice && <p className="toast" role="status"><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice('')}>×</button></p>}
   </div>;
 }
