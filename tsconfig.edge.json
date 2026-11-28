@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "supabase/functions/edge-types.d.ts",
+    "supabase/functions/_shared/payment-verifier.ts",
+    "supabase/functions/tabs-payments/index.ts",
+    "deploy/tabs-payments-dashboard.ts"
+  ]
+}

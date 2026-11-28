@@ -1,0 +1,4 @@
+project_id = "tabs"
+
+[functions.tabs-payments]
+verify_jwt = true
