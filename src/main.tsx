@@ -15,6 +15,7 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 const pollarKey = import.meta.env.VITE_POLLAR_API_KEY as string | undefined;
 const paymentFunctionName = (import.meta.env.VITE_TABS_PAYMENT_FUNCTION as string | undefined) || 'tabs-payments';
+const appPath = import.meta.env.BASE_URL;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 const adapters = solanaWalletStandardAdapters();
 const devnetUsdcMint = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
@@ -172,7 +173,7 @@ function TabsApp() {
     await run(async () => {
       const { data, error } = await supabase!.rpc('join_tab', { p_invite_token: inviteToken });
       if (error) throw error;
-      history.replaceState(null, '', '/');
+      history.replaceState(null, '', appPath);
       await loadTabs();
       setSelectedId(data.id);
       setNotice('You joined this tab. Charges still need your approval.');
@@ -274,7 +275,7 @@ function TabsApp() {
 
   if (loading) return <main className="loading-screen">Opening Tabs…</main>;
   if (!session) return <div className="site">
-    <nav className="nav"><a className="brand" href="/">tabs<span>.</span></a><span className="network-pill">Solana Devnet</span></nav>
+    <nav className="nav"><a className="brand" href={appPath}>tabs<span>.</span></a><span className="network-pill">Solana Devnet</span></nav>
     <main className="landing">
       <div className="hero-copy"><p className="eyebrow">A shared record for repeat work</p>
         <h1>The balance you both agree on.</h1>
@@ -296,7 +297,7 @@ function TabsApp() {
   </div>;
 
   return <div className="site workspace">
-    <nav className="nav"><a className="brand" href="/">tabs<span>.</span></a><div className="nav-right"><span className="network-pill">Devnet</span><span className="wallet-label">{shortWallet(wallet)}</span><button className="text-button" onClick={() => void supabase?.auth.signOut()}>Sign out</button></div></nav>
+    <nav className="nav"><a className="brand" href={appPath}>tabs<span>.</span></a><div className="nav-right"><span className="network-pill">Devnet</span><span className="wallet-label">{shortWallet(wallet)}</span><button className="text-button" onClick={() => void supabase?.auth.signOut()}>Sign out</button></div></nav>
     <main className="app-shell">
       <aside className="sidebar"><div className="sidebar-title"><span>YOUR SHARED TABS</span><small>{tabs.length}</small></div>
         {tabs.length === 0 && <p className="empty-sidebar">Start as a seller or join with an invitation link.</p>}
@@ -308,7 +309,7 @@ function TabsApp() {
         {!selected && <section className="welcome"><span className="eyebrow">START HERE</span><h1>One clear balance, together.</h1><p>Create a tab for a repeat buyer or open the invitation link they sent you. No records are preloaded.</p></section>}
         {selected && <>
           <header className="tab-header"><div><p className="eyebrow">{isSeller ? 'SELLER VIEW' : 'BUYER VIEW'} · PRIVATE USDC TAB</p><h1>{selected.title}</h1><p className="tab-meta">Seller {shortWallet(selected.seller_wallet)} {selected.buyer_wallet ? ` · Buyer ${shortWallet(selected.buyer_wallet)}` : ' · Awaiting buyer'}</p></div><div className="balance-card"><span>Agreed balance</span><strong>{formatUsdc(agreed)}</strong><small>{charges.filter((charge) => charge.status === 'proposed').length} awaiting decision</small></div></header>
-          {isSeller && selected.invite_token && <section className="invite-card"><div><span className="eyebrow">NEXT STEP</span><h2>Invite your buyer</h2><p>The buyer signs in with a different Solana wallet. The link works once.</p><code>{`${location.origin}/?invite=${selected.invite_token}`}</code></div><button className="outline" onClick={() => void navigator.clipboard.writeText(`${location.origin}/?invite=${selected.invite_token}`).then(() => setNotice('Invitation link copied.'))}>Copy link</button></section>}
+          {isSeller && selected.invite_token && <section className="invite-card"><div><span className="eyebrow">NEXT STEP</span><h2>Invite your buyer</h2><p>The buyer signs in with a different Solana wallet. The link works once.</p><code>{`${location.origin}${appPath}?invite=${selected.invite_token}`}</code></div><button className="outline" onClick={() => void navigator.clipboard.writeText(`${location.origin}${appPath}?invite=${selected.invite_token}`).then(() => setNotice('Invitation link copied.'))}>Copy link</button></section>}
           <div className="workspace-grid"><section className="ledger-panel"><div className="section-heading"><div><span className="eyebrow">AGREEMENT RAIL</span><h2>Activity</h2></div><span className="muted">{activity.length} entries</span></div>
             {activity.length === 0 && <div className="empty-state"><span className="empty-mark">↔</span><h3>Nothing agreed yet</h3><p>The seller proposes the first charge. It appears here for both people.</p></div>}
             <div className="activity-list">{activity.map((entry) => entry.kind === 'charge' ? <article className="activity-item" key={entry.charge.id}><span className={`rail-dot ${entry.charge.status}`} /><div><div className="activity-title"><strong>{entry.charge.description}</strong><span className={`status ${entry.charge.status}`}>{entry.charge.status}</span></div><small>Seller charge · {new Date(entry.at).toLocaleDateString()}</small>{isBuyer && entry.charge.status === 'proposed' && <div className="decision-actions"><button className="primary small" onClick={() => void respond(entry.charge, true)} disabled={busy}>Accept charge</button><button className="outline small" onClick={() => void respond(entry.charge, false)} disabled={busy}>Dispute</button></div>}</div><b className="activity-amount">+{formatUsdc(entry.charge.amount_units)}</b></article>

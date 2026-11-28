@@ -13,7 +13,7 @@ Example: a video editor delivers three $20 clips to an overseas agency. The agen
 - A server-side payment function creates a short-lived intent before payment, then checks finalized Solana RPC data: buyer signer/source, seller destination, Circle Devnet USDC mint, exact amount, slot, success, and token balance deltas. A unique signature can be applied once.
 - Both participants can inspect the receipt and remaining balance. The app refreshes its shared record every seven seconds.
 
-This is a working implementation awaiting hosted Supabase deployment and a two-account end-to-end test. The earlier [payment matching spike](../spikes/tabs-payment-matching/README.md) proved a fresh 0.01 Devnet USDC transfer and exact matching on 28 November 2026; it is separate from this product app.
+The hosted Supabase backend and the two-account flow were tested on 28 November 2026. A fresh seller and buyer created a tab, joined, agreed to a $1 charge, and the buyer repaid $0.25 real Devnet USDC. Both accounts showed $0.75 and the same verified [Solana receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet). Rechecking that receipt kept the balance at $0.75.
 
 ## Local setup
 
@@ -40,7 +40,13 @@ For CLI deployment later, run `supabase link --project-ref <your-project-ref>`, 
 - The receipt opens the actual Solana Devnet transaction. Retrying the same signature returns the same payment and does not reduce the balance twice.
 - A third signed-in wallet cannot read the tab. A disputed charge is visible but never increases the agreed balance.
 
-Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was also checked locally for participant authorization and once-only repayment. A public HTTPS deployment, public GitHub repository, and demo video of at most two minutes are still needed for the Pollar hackathon track.
+Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was also checked locally for participant authorization and once-only repayment. The live two-account test above passed. A public HTTPS deployment, public GitHub repository, and demo video of at most two minutes are still needed for the Pollar hackathon track.
+
+## Public demo deployment
+
+The checked-in GitHub Pages workflow builds the Vite frontend at `/tabs/` and serves it at `https://Alike001.github.io/tabs/` once the repository and Pages are published. Before running it, set these **public** GitHub Actions repository variables: `VITE_POLLAR_API_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_TABS_PAYMENT_FUNCTION=rapid-handler`. The first three match `.env.local`; do not add a service-role key or any secret wallet material. Set Pages source to **GitHub Actions** in repository settings.
+
+Allow `https://Alike001.github.io` in the Pollar Testnet app's domains and `https://Alike001.github.io/tabs/**` in Supabase Auth redirect URLs. Then test the published invitation and payment flow with fresh wallets and Devnet tokens. GitHub Pages publishes the frontend only; the hosted Supabase database and payment Edge Function remain the backend.
 
 ## Limits
 
