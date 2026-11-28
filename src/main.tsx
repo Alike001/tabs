@@ -14,6 +14,7 @@ declare global {
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 const pollarKey = import.meta.env.VITE_POLLAR_API_KEY as string | undefined;
+const paymentFunctionName = (import.meta.env.VITE_TABS_PAYMENT_FUNCTION as string | undefined) || 'tabs-payments';
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 const adapters = solanaWalletStandardAdapters();
 const devnetUsdcMint = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
@@ -42,7 +43,7 @@ function walletFromUser(user: { identities?: { provider: string; id: string }[] 
 
 async function paymentFunction(body: Record<string, unknown>) {
   if (!supabase) throw new Error('Supabase is not configured.');
-  const { data, error } = await supabase.functions.invoke('tabs-payments', { body });
+  const { data, error } = await supabase.functions.invoke(paymentFunctionName, { body });
   if (error) {
     if (error instanceof FunctionsHttpError) {
       const detail = await error.context.json().catch(() => null);
