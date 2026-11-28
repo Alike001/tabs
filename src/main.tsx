@@ -94,6 +94,7 @@ function TabsApp() {
   const [showWalletChoices, setShowWalletChoices] = useState(false);
   const [showCreateTab, setShowCreateTab] = useState(false);
   const autoSignInAttempt = useRef('');
+  const focusRecordOnOpen = useRef(false);
   const pollarWallet = wallets.find((item) => item.chain === 'SOLANA')?.address ?? '';
   const walletMatched = Boolean(wallet && pollarWallet && wallet === pollarWallet);
   const pollarReady = network === 'testnet' && configStatus === 'ready' && appConfig.application.chains.includes('SOLANA');
@@ -183,6 +184,15 @@ function TabsApp() {
     return () => window.clearInterval(timer);
   }, [selectedId, session, loadDetails, loadTabs]);
 
+  useEffect(() => {
+    if (page !== 'account' || !selected || !focusRecordOnOpen.current) return;
+    focusRecordOnOpen.current = false;
+    requestAnimationFrame(() => {
+      document.getElementById('actions')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('charge-description')?.focus({ preventScroll: true });
+    });
+  }, [page, selected]);
+
   async function run(action: () => Promise<void>) {
     setBusy(true); setNotice('');
     try { await action(); }
@@ -246,6 +256,7 @@ function TabsApp() {
   function openHome() {
     history.replaceState(null, '', appPath);
     setPage('home');
+    setShowCreateTab(false);
     setRecordPickerOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -253,6 +264,7 @@ function TabsApp() {
   function openClients() {
     history.replaceState(null, '', appPath);
     setPage('clients');
+    setShowCreateTab(false);
     setRecordPickerOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -261,16 +273,14 @@ function TabsApp() {
     history.replaceState(null, '', `${appPath}?tab=${tabId}`);
     setSelectedId(tabId);
     setPage('account');
+    setShowCreateTab(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function recordWork(tabId: string) {
     setRecordPickerOpen(false);
+    focusRecordOnOpen.current = true;
     openAccount(tabId);
-    window.setTimeout(() => {
-      document.getElementById('actions')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      document.getElementById('charge-description')?.focus({ preventScroll: true });
-    }, 100);
   }
 
   function startRecord() {
@@ -292,8 +302,8 @@ function TabsApp() {
       setTitle('');
       setShowCreateTab(false);
       await loadTabs();
-      openAccount(data.id);
-      setNotice('Account created. Record the first piece of work, then invite your buyer.');
+      recordWork(data.id);
+      setNotice('Client account created. Record the first job, then invite your buyer.');
     });
   }
 
@@ -529,16 +539,13 @@ function TabsApp() {
   </div>;
 
   return <div className="site workspace">
-    <nav className="nav"><a className="brand" href={appPath}>tabs<span>.</span></a><div className="nav-right"><span className="network-pill">Devnet</span><span className="wallet-label">{shortWallet(wallet)}</span><button className="text-button" onClick={() => void signOut()}>Sign out</button></div></nav>
+    <nav className="nav workspace-header"><a className="brand" href={appPath}>tabs<span>.</span></a><div className="workspace-menu" aria-label="Workspace pages"><button type="button" className={page === 'home' ? 'active' : ''} onClick={openHome}>Home</button><button type="button" className={page === 'clients' ? 'active' : ''} onClick={openClients}>Accounts <span>{tabs.length}</span></button>{page === 'account' && selected && <span className="workspace-menu-current">{selected.title}</span>}</div><div className="nav-right"><button className="header-create" type="button" onClick={() => { setShowCreateTab(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>+ New account</button><span className="network-pill">Devnet</span><span className="wallet-label">{shortWallet(wallet)}</span><button className="text-button" onClick={() => void signOut()}>Sign out</button></div></nav>
     <main className="app-shell">
-      <aside className="sidebar" id="your-tabs"><nav className="workspace-menu" aria-label="Workspace pages"><button type="button" className={page === 'home' ? 'active' : ''} onClick={openHome}>Home</button><button type="button" className={page === 'clients' ? 'active' : ''} onClick={openClients}>Accounts <span>{tabs.length}</span></button>{page === 'account' && selected && <span className="workspace-menu-current">{selected.title}</span>}</nav>
-        {tabs.length > 0 && !showCreateTab && <button className="new-tab-trigger" type="button" onClick={() => setShowCreateTab(true)}>+ New account</button>}
-        {(showCreateTab || tabs.length === 0 && !inviteToken) && <form className="sidebar-create" onSubmit={(event) => void createTab(event)}><label htmlFor="tab-title">Name this client account</label><input id="tab-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Weekly design work" minLength={2} maxLength={80} required /><button className="primary" disabled={busy}>Create account</button>{tabs.length > 0 && <button className="cancel-create" type="button" onClick={() => { setShowCreateTab(false); setTitle(''); }}>Cancel</button>}</form>}
-      </aside>
       <div className="content">
+        {showCreateTab && <section className="create-account-panel" id="new-account"><div><span className="eyebrow">START A SHARED ACCOUNT</span><h2>Who is the client?</h2><p>Give this client one account. Next, record the work and send an invitation when you are ready.</p></div><form onSubmit={(event) => void createTab(event)}><label htmlFor="tab-title">Client name</label><input id="tab-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. North Star Studio" minLength={2} maxLength={80} required autoFocus /><div><button type="button" className="outline" onClick={() => { setShowCreateTab(false); setTitle(''); }}>Cancel</button><button className="primary" disabled={busy}>Create and record work →</button></div></form></section>}
         {inviteToken && <section className="invite-banner"><div><span className="eyebrow">Buyer invitation</span><h2>Join a shared tab</h2><p>You will see proposed charges before deciding what you owe.</p></div><button className="primary" onClick={() => void joinTab()} disabled={busy}>Join tab</button></section>}
         {page === 'home' && <>
-          <header className="home-heading"><div><span className="eyebrow">{homeIsSeller ? 'SELLER HOME' : 'BUYER HOME'} · SOLANA DEVNET</span><h1>{homeIsSeller ? 'Your work, at a glance.' : 'Your payments, at a glance.'}</h1><p>{homeIsSeller ? 'See every client balance, what needs approval, and what is due.' : 'See the work you agreed to and what is still left to pay.'}</p></div></header>
+          <header className="home-heading"><div><span className="eyebrow">TODAY · {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</span><h1>{homeIsSeller ? 'What clients owe you.' : 'What you still owe.'}</h1><p>{homeIsSeller ? 'See who owes you, what is late, and what to record next.' : 'See the work you agreed to and what is left to pay.'}</p></div></header>
           <section className="home-balance" aria-label="All account balances"><div><span className="eyebrow">{homeIsSeller ? 'OWED TO YOU · AGREED WORK' : 'YOU STILL OWE · AGREED WORK'}</span><strong>{formatUsdc(homeBalance)}</strong><p>Across {homeRows.length} {homeRows.length === 1 ? 'account' : 'accounts'}. Only buyer-approved work counts; verified payments are deducted.</p></div><span className="home-balance-symbol" aria-hidden>↗</span></section>
           <section className="home-record"><div className="home-record-icon" aria-hidden>＋</div><div className="home-record-copy"><strong>{homeIsSeller ? 'Record new work' : 'Review your shared accounts'}</strong><small>{homeIsSeller ? 'Add what you delivered and when it is due.' : 'Accept or dispute new work before paying.'}</small></div><button type="button" onClick={startRecord} aria-expanded={homeIsSeller && sellerRows.length > 1 ? recordPickerOpen : undefined}>{homeIsSeller ? 'Record work' : 'Open accounts'} <span aria-hidden>→</span></button></section>
           {recordPickerOpen && <div className="record-picker" aria-label="Choose a client"><strong>Which client is this for?</strong>{sellerRows.map((row) => <button type="button" key={row.tab.id} onClick={() => recordWork(row.tab.id)}>{row.tab.title}<span aria-hidden>→</span></button>)}</div>}
@@ -549,7 +556,7 @@ function TabsApp() {
         </>}
         {page === 'clients' && <>
           <header className="clients-heading"><div><span className="eyebrow">YOUR PRIVATE RECORDS</span><h1>{homeIsSeller ? 'Client accounts' : 'Shared accounts'}</h1><p>{homeRows.length} {homeRows.length === 1 ? 'account' : 'accounts'} · {formatUsdc(homeBalance)} agreed and unpaid</p></div><button type="button" className="primary" onClick={() => { setShowCreateTab(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>+ New account</button></header>
-          <nav className="client-filters" aria-label="Filter accounts">{([['all', 'All'], ['owing', 'Owing'], ['overdue', 'Past due'], ['soon', 'Due soon'], ['review', 'Needs review']] as const).map(([key, label]) => <button type="button" key={key} className={clientFilter === key ? 'active' : ''} onClick={() => setClientFilter(key)} aria-pressed={clientFilter === key}>{label}</button>)}</nav>
+          <nav className="client-filters" aria-label="Filter accounts">{([['all', 'All'], ['owing', 'Owing'], ['overdue', 'Past due'], ['soon', 'Due soon'], ['review', homeIsSeller ? 'Awaiting buyer' : 'Needs review']] as const).map(([key, label]) => <button type="button" key={key} className={clientFilter === key ? 'active' : ''} onClick={() => setClientFilter(key)} aria-pressed={clientFilter === key}>{label}</button>)}</nav>
           <section className="home-accounts clients-list" id="accounts"><div className="home-section-heading"><div><span className="eyebrow">{clientFilter === 'all' ? 'ALL RELATIONSHIPS' : 'MATCHING ACCOUNTS'}</span><h2>{filteredRows.length} {filteredRows.length === 1 ? 'account' : 'accounts'}</h2></div></div>
             {filteredRows.length === 0 ? <div className="home-empty"><div className="home-empty-mark" aria-hidden>＋</div><h3>No accounts in this view.</h3><p>{homeRows.length === 0 ? 'Create a client account or join one with an invitation.' : 'Choose another filter to see your accounts.'}</p></div> : <div className="home-account-list">{filteredRows.map((row) => <button type="button" className="home-account-row" key={row.tab.id} onClick={() => openAccount(row.tab.id)}><span className="home-account-avatar" aria-hidden>{row.tab.title.trim().charAt(0).toUpperCase()}</span><span className="home-account-name"><strong>{row.tab.title}</strong><small>{row.tab.buyer_user_id ? row.overdue > 0n ? `${formatUsdc(row.overdue)} past due` : row.pending > 0 ? `${row.pending} waiting for approval` : 'Shared with buyer' : 'Buyer not invited yet'}</small></span><span className="home-account-amount"><strong>{formatUsdc(row.balance)}</strong><small>Agreed and unpaid</small></span><span className="home-account-arrow" aria-hidden>→</span></button>)}</div>}</section>
           {otherRows.length > 0 && clientFilter === 'all' && <section className="home-accounts secondary"><div className="home-section-heading"><div><span className="eyebrow">WHERE YOU ARE THE BUYER</span><h2>Accounts you pay</h2></div></div><div className="home-account-list">{otherRows.map((row) => <button type="button" className="home-account-row" key={row.tab.id} onClick={() => openAccount(row.tab.id)}><span className="home-account-avatar" aria-hidden>{row.tab.title.trim().charAt(0).toUpperCase()}</span><span className="home-account-name"><strong>{row.tab.title}</strong><small>{row.pending > 0 ? `${row.pending} to review` : 'Shared account'}</small></span><span className="home-account-amount"><strong>{formatUsdc(row.balance)}</strong><small>Agreed and unpaid</small></span><span className="home-account-arrow" aria-hidden>→</span></button>)}</div></section>}
@@ -558,7 +565,7 @@ function TabsApp() {
           <button className="back-home" type="button" onClick={openClients}>← All accounts</button>
           <header className="tab-header" id="overview"><div><p className="eyebrow">{isSeller ? 'SELLER VIEW' : 'BUYER VIEW'} · PRIVATE USDC TAB</p><h1>{selected.title}</h1><p className="tab-meta">Seller {shortWallet(selected.seller_wallet)} {selected.buyer_wallet ? ` · Buyer ${shortWallet(selected.buyer_wallet)}` : ' · Awaiting buyer'}</p></div><span className={`relationship-state ${selected.buyer_user_id ? 'shared' : ''}`}>{selected.buyer_user_id ? '● Shared with buyer' : '○ Waiting for buyer'}</span></header>
           <section className="balance-hero" id="next-action" aria-label="Balance and next step"><div className="balance-hero-total"><span className="eyebrow">AGREED AND UNPAID</span><strong>{formatUsdc(agreed)}</strong><p>Accepted work, less verified USDC payments.</p></div><div className="balance-hero-next"><span className="eyebrow">YOUR NEXT STEP</span><p>{nextAction}</p><a className="primary" href={nextActionLink}>{nextActionLabel} <span aria-hidden>↗</span></a></div></section>
-          <section className="overview-strip" aria-label="Tab at a glance"><div><span>Needs approval</span><strong>{proposedCount}</strong><small>{isSeller ? 'Waiting for your buyer' : 'Review before paying'}</small></div><div><span>{overdue.length ? 'Past due' : 'Due next 7 days'}</span><strong>{formatUsdc(overdue.length ? overdueAmount : dueSoonAmount)}</strong><small>{overdue.length ? `${overdue.length} accepted ${overdue.length === 1 ? 'charge' : 'charges'}` : dueSoon.length ? `${dueSoon.length} ${dueSoon.length === 1 ? 'charge' : 'charges'} coming due` : 'No upcoming due dates'}</small></div><div><span>USDC received</span><strong>{formatUsdc(paidTotal)}</strong><small>Verified payments on Solana</small></div></section>
+          <section className="overview-strip" aria-label="Account at a glance"><div><span>Needs approval</span><strong>{proposedCount}</strong><small>{isSeller ? 'Waiting for your buyer' : 'Review before paying'}</small></div><div><span>{overdue.length ? 'Past due' : 'Due next 7 days'}</span><strong>{formatUsdc(overdue.length ? overdueAmount : dueSoonAmount)}</strong><small>{overdue.length ? `${overdue.length} accepted ${overdue.length === 1 ? 'charge' : 'charges'}` : dueSoon.length ? `${dueSoon.length} ${dueSoon.length === 1 ? 'charge' : 'charges'} coming due` : 'No upcoming due dates'}</small></div><div><span>USDC {isSeller ? 'received' : 'paid'}</span><strong>{formatUsdc(paidTotal)}</strong><small>Verified payments on Solana</small></div></section>
           {isSeller && selected.invite_token && <section className="invite-card" id="invite-buyer"><div><span className="eyebrow">WHEN YOU ARE READY</span><h2>Invite your buyer</h2><p>{proposedCount ? 'Your saved work will be ready for their review.' : 'You can record work first, then send the link.'} The link works once.</p><code>{`${location.origin}${appPath}?invite=${selected.invite_token}`}</code></div><button className="outline" onClick={() => void shareInvite(selected)}>Share invitation</button></section>}
           {isSeller && selected.buyer_user_id && agreed > 0n && <section className={`follow-up-card ${overdue.length ? 'late' : ''}`} id="follow-up"><div><span className="eyebrow">KEEP THE CONVERSATION CLEAR</span><h2>{overdue.length ? `${formatUsdc(overdueAmount)} past due` : dueSoon.length ? `${formatUsdc(dueSoonAmount)} due soon` : 'A clear reminder, when needed'}</h2><p>Share the agreed balance and a link to the same record your buyer sees.</p></div><button className="outline" onClick={() => void shareReminder()}>Share reminder</button></section>}
           <div className="workspace-grid"><section className="ledger-panel" id="activity"><div className="section-heading"><div><span className="eyebrow">WHAT HAPPENED</span><h2>Shared history</h2></div><div className="section-tools"><span className="muted">{activity.length} entries</span>{activity.length > 0 && <button type="button" className="export-button" onClick={downloadStatement}>Download statement ↧</button>}</div></div>

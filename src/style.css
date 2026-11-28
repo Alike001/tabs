@@ -506,3 +506,22 @@ input::placeholder{color:#859a90}
 @media(max-width:760px){.workspace .sidebar{display:flex;flex-direction:column;align-items:stretch;padding:10px 20px;gap:9px;min-height:0}.workspace-menu{display:none}.workspace .new-tab-trigger{display:none}.workspace .sidebar-create{display:grid;grid-template-columns:1fr auto;max-width:none;gap:7px}.workspace .sidebar-create .cancel-create{grid-column:1/-1;justify-self:end}.workspace .content{padding-top:27px}.home-heading h1{font-size:2.35rem}.home-balance>div{padding:22px}.home-balance strong{font-size:3.1rem}.home-record{padding:15px;gap:12px}.home-record-icon{width:37px;height:37px;font-size:1.3rem}.home-record-copy strong{font-size:.9rem}.home-record-copy small{font-size:.68rem}.home-record button{padding:10px 12px;font-size:.74rem;gap:8px}.home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.home-metrics>div{padding:13px}.home-metrics strong{font-size:1.5rem}.home-section-heading{padding:17px}.home-account-row{padding:14px 17px}.clients-heading{flex-direction:column;align-items:flex-start;gap:16px}.clients-heading h1{font-size:2.45rem}.client-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.client-filters button{white-space:nowrap}.workspace .balance-hero-total,.workspace .balance-hero-next{padding:23px}.workspace .overview-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace .overview-strip>div:last-child{grid-column:1/-1;border-top:1px solid var(--line);border-left:0}.workspace .overview-strip>div+div{border-left:1px solid var(--line)}.workspace .overview-strip>div:last-child{border-left:0}}
 @media(max-width:430px){.home-record{flex-wrap:wrap}.home-record-copy{min-width:calc(100% - 55px)}.home-record button{margin-left:49px;min-width:calc(100% - 49px)}.workspace .sidebar-create{grid-template-columns:1fr}.workspace .sidebar-create .primary{width:100%}}
 @media(max-width:760px){.workspace .sidebar:not(:has(.sidebar-create)){display:none}}
+
+/* One application header, followed by a focused account creation step. */
+.workspace-header{position:relative;max-width:none}
+.workspace-header .workspace-menu{position:absolute;left:50%;transform:translateX(-50%)}
+.workspace-header .nav-right{margin-left:auto}
+.header-create{border:0;background:transparent;color:#145a60;text-decoration:underline;text-underline-offset:4px;font-size:.81rem;font-weight:700;white-space:nowrap;padding:10px 2px}
+.header-create:hover{color:#0b4248}
+.create-account-panel{display:grid;grid-template-columns:minmax(0,.9fr) minmax(320px,1fr);gap:36px;align-items:center;border:1px solid #d8e3d9;background:#eef4ed;border-radius:14px;padding:28px 32px;margin-bottom:32px;scroll-margin-top:20px}
+.create-account-panel .eyebrow{margin-bottom:7px}
+.create-account-panel h2{font-size:1.85rem;margin:0 0 8px}
+.create-account-panel p{color:#5b7263;font-size:.86rem;max-width:410px;margin:0}
+.create-account-panel form{display:grid;gap:9px}
+.create-account-panel label{margin:0;color:#304a3b}
+.create-account-panel input{background:#fff;min-height:49px}
+.create-account-panel form>div{display:flex;justify-content:flex-end;gap:9px;margin-top:2px}
+.create-account-panel .primary,.create-account-panel .outline{min-height:43px}
+@media(max-width:1000px){.workspace-header .workspace-menu-current{display:none}.workspace-header .nav-right{gap:10px}.workspace-header .wallet-label{display:none}}
+@media(max-width:760px){.workspace-header .workspace-menu,.workspace-header .header-create{display:none}.workspace .content{padding-top:27px}.create-account-panel{grid-template-columns:1fr;gap:20px;padding:23px 20px}.create-account-panel h2{font-size:1.65rem}.create-account-panel form>div{justify-content:stretch}.create-account-panel form>div button{flex:1}.create-account-panel .primary{white-space:nowrap}}
+@media(max-width:430px){.create-account-panel form>div{flex-direction:column-reverse}.create-account-panel form>div button{width:100%}}
