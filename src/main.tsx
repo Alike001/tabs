@@ -431,7 +431,8 @@ function TabsApp() {
           setManualSignature(result.hash);
           localStorage.setItem(`tabs:payment:${pendingIntent.id}`, result.hash);
         }
-        throw new Error(`Payment needs review: ${result.message ?? result.code}. Check the signature before paying again.`);
+        const reason = result.details || result.message || result.code || 'The transfer could not be submitted';
+        throw new Error(`Payment did not go through: ${reason}. Your Tabs balance is unchanged.`);
       }
       setManualSignature(result.hash);
       localStorage.setItem(`tabs:payment:${pendingIntent.id}`, result.hash);

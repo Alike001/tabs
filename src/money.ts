@@ -12,7 +12,7 @@ export function formatUsdc(units: string | number | bigint): string {
   const sign = value < 0n ? '-' : '';
   const absolute = value < 0n ? -value : value;
   const integer = (absolute / UNIT).toLocaleString('en-US');
-  const fraction = (absolute % UNIT).toString().padStart(6, '0').replace(/0+$/, '');
+  const fraction = (absolute % UNIT).toString().padStart(6, '0').replace(/0+$/, '').padEnd(2, '0');
   return `${sign}$${integer}${fraction ? `.${fraction}` : ''}`;
 }
 

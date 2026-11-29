@@ -8,6 +8,7 @@ test('USDC amounts preserve six decimal places without floating point rounding',
   assert.equal(parseUsdc('1.0000001'), null);
   assert.equal(parseUsdc('0'), null);
   assert.equal(formatUsdc('750000'), '$0.75');
+  assert.equal(formatUsdc('500000'), '$0.50');
 });
 
 test('partial repayments cover oldest accepted work before newer due amounts', () => {

@@ -13,7 +13,7 @@ test('statement preserves charge decisions and one verified repayment without ru
   );
   assert.match(csv, /"Agreed balance","\$0\.75"/);
   assert.match(csv, /"'=IMPORTXML\(""private""\)"/);
-  assert.match(csv, /"Extra work","disputed","","\$0\.4"/);
-  assert.match(csv, /"accepted","2026-12-01","\$1"/);
+  assert.match(csv, /"Extra work","disputed","","\$0\.40"/);
+  assert.match(csv, /"accepted","2026-12-01","\$1\.00"/);
   assert.match(csv, /"USDC repayment","Verified Solana payment","verified","","'-\$0\.25","receiptSignature"/);
 });
