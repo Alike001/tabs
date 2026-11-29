@@ -43,17 +43,15 @@ The video uses actual seller and buyer screen recordings from the hosted app. Pl
 
 ## Product screenshots
 
-These are unedited captures from different test sessions in the hosted Solana Devnet app. They show a seller's shared account and a buyer's payment workspace; the current interface may have small wording changes since capture.
+These are unedited captures from different test sessions in the hosted Solana Devnet app. They show both sides of the same shared balance; the current interface may have small wording changes since capture.
 
 **Seller: accepted work, a verified $0.25 repayment, and $0.75 still owed.**
 
 ![Seller account showing agreed balance, verified repayment, and shared history](docs/screenshots/seller-account.png)
 
-**Buyer: one accepted bill, the balance calculation, and a choice to pay part or all.**
+**Buyer: accepted work, the verified $0.25 repayment, and the same $0.75 remaining balance.**
 
-![Buyer payment workspace showing accepted work, verified payments, and amount entry](docs/screenshots/buyer-payment.png)
-
-[See the buyer's transfer review before wallet approval](docs/screenshots/buyer-review.png). This review is a separate proposed $0.50 transfer, not evidence of another completed payment; the verified $0.25 transaction is linked below.
+![Buyer account showing the remaining balance, accepted work, and verified Solana repayment](docs/screenshots/buyer-verified-payment.png)
 
 ## What is built
 
