@@ -1,10 +1,30 @@
 # Tabs
 
+**A shared account for repeat work and USDC repayments.** Sellers and buyers agree on each job, see what is still owed, and can trace every repayment to a verified Solana transaction.
+
+[Try the live app](https://tabs-weld-theta.vercel.app/) · [Watch the 1:58 live demo](demo/tabs-live-pollar-demo.mp4) · [Inspect a real Devnet receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet)
+
+## The problem
+
+A freelancer may deliver several jobs to the same client while approvals sit in chat and part payments arrive in a wallet. The seller has to work out which jobs the buyer accepted, whether a payment actually arrived, and how much remains. The buyer has to trust the seller's running total. A screenshot of a transfer does not explain which work it paid for, and a wallet history does not show what the two people agreed.
+
+For example, an editor delivers three $20 clips. The client accepts all three, then sends $25. **They should both see $35 still owed**, with the accepted work and the actual payment in one place.
+
+## What Tabs does
+
+1. The seller creates a private account for that buyer and records each job, price, and optional due date.
+2. The buyer accepts or disputes each job. **Only accepted work** enters the shared balance; several accepted jobs add together.
+3. The buyer pays part or all of that balance in USDC through **Pollar**. Tabs checks the finalized **Solana** transfer before reducing the balance. Both sides see the same remaining amount and receipt. A part payment covers the oldest accepted work first.
+
+**Why these tools:** Pollar connects the buyer's Solana wallet and sends USDC; Solana supplies the payment and independently checkable receipt; Supabase verifies wallet sign-in and keeps work, decisions, and account history private to the two participants. Tabs currently runs on **Devnet test tokens**. It records agreements and payments; it does not enforce debt collection or provide fiat cash-out.
+
+**Working proof:** in a fresh two-wallet test, the buyer accepted **$1.00**, paid **$0.25 Devnet USDC**, and both views showed **$0.75 left**. Rechecking the same receipt did not subtract it twice.
+
 ## How to test (Solana Devnet)
 
-**Fastest review:** open the [live app](https://tabs-weld-theta.vercel.app/), watch the [1:58 real-wallet demo](demo/tabs-live-pollar-demo.mp4), and inspect its [finalized Solana Devnet receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet). The app starts without seeded clients or shared test credentials; anyone can create a new account with their own wallets.
+The app starts without seeded clients or shared test credentials; anyone can create a new account with their own wallets. For a quick review, use the three links above. For a fresh end-to-end test, follow these steps:
 
-For a fresh end-to-end test, use **two different Solana wallet addresses** (seller and buyer). Phantom on Devnet works; two browser profiles make switching between people easier. Use test tokens only.
+Use **two different Solana wallet addresses** (seller and buyer). Phantom on Devnet works; two browser profiles make switching between people easier. Use test tokens only.
 
 1. **Seller:** open the app, click **Start a tab**, select Phantom in Pollar, and approve the wallet prompts. Pollar connects the wallet; Tabs asks the same wallet for a second sign-in to protect private records. Click **+ New account**, enter a client name, then **Create and record work**.
 2. In that account, record a job such as **“Edited video” for $1.00 USDC**, optionally set a due date, then click **Share invitation** to share or copy its link. The job is proposed; the amount owed is still $0.00.
@@ -15,19 +35,13 @@ For a fresh end-to-end test, use **two different Solana wallet addresses** (sell
 
 You can test the account, invitation, and approval flow **without funding either wallet**; only the final USDC transfer needs test SOL and test USDC in the buyer wallet.
 
-**One agreed running balance for repeat work.** A seller proposes a charge; the buyer accepts or disputes it. Accepted charges form the shared USDC balance. A buyer can repay part or all through Pollar on Solana Devnet. Tabs checks the finalized transaction independently before both sides see a lower balance.
-
-Example: a video editor delivers three $20 clips to an overseas agency. The agency accepts $60 owed, pays $25 USDC, and both see $35 left with a Solana receipt. A screenshot cannot reduce the balance.
-
-If the same buyer accepts several bills from one seller, Tabs adds them into that shared account's balance. For example, $42 + $25.50 + $20 accepted, minus $25 already paid, leaves $62.50. The buyer can pay any amount up to the balance in one USDC transfer. Tabs applies a partial payment to the oldest accepted bill first. Proposed or disputed bills stay outside the balance. Different sellers have separate accounts and payment destinations.
-
 ## Demo videos
 
-- [Live Pollar submission demo (1:58)](demo/tabs-live-pollar-demo.mp4) — narrated footage of the real seller and buyer flow, including the wallet approval and verified repayment. Fits the track's two-minute limit.
+- [Live Pollar submission demo (1:58)](demo/tabs-live-pollar-demo.mp4) — **use this for the Pollar track**. It shows the real seller and buyer flow, wallet approval, and verified repayment within the two-minute limit.
 - [Illustrated product demo (1:41)](demo/tabs-pollar-2min.mp4) — short explanation of the workflow and problem.
-- [Full product story (2:57)](demo/tabs-story-3min.mp4) — explains the problem, workflow, tested payment, and sponsor roles in more detail.
+- [Full product story (2:57)](demo/tabs-story-3min.mp4) — a longer overview of the problem, workflow, and sponsor roles; it is **too long for Pollar's two-minute demo limit**.
 
-The live demo uses the builder's actual screen recordings from two wallets on the hosted app. Playback is accelerated to fit the prize limit; the wallet actions and resulting $0.75 balance are real. The other two films use the real hosted landing page, the buyer's tested account, and the [finalized Devnet payment receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet), with illustrative story cards clearly labeled. All videos contain narration.
+The live demo uses the builder's actual screen recordings from two wallets on the hosted app. Playback is accelerated to fit the prize limit; the wallet actions and resulting $0.75 balance are real. It was recorded before the later payment-page layout improvement. The other two films use the real hosted landing page, the buyer's tested account, and the [finalized Devnet payment receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet), with illustrative story cards clearly labeled. All videos contain narration.
 
 ## What is built
 
@@ -61,14 +75,13 @@ The project owner must perform these dashboard steps; the publishable key cannot
 
 For CLI deployment later, run `supabase link --project-ref <your-project-ref>`, `supabase db push`, then `supabase functions deploy tabs-payments` from this folder. The checked-in `supabase/config.toml` keeps JWT verification enabled.
 
-## Verify before submission
+## Verification evidence
 
-- Seller starts on a real all-client home, creates a fresh account, records a $1 charge with a due date, and shares its one-use link; buyer joins and accepts it. Both see $1 owed in that account, and the seller's home total updates.
-- Buyer prepares a $0.25 Devnet USDC repayment through the wallet already connected with Pollar, reviews seller address/amount/network, and approves in Phantom. Both see $0.75 after finality.
-- The receipt opens the actual Solana Devnet transaction. Retrying the same signature returns the same payment and does not reduce the balance twice.
-- A third signed-in wallet cannot read the tab. A disputed charge is visible but never increases the agreed balance.
+- **Hosted two-wallet run:** a seller created a fresh account and proposed $1.00; a different buyer joined and accepted it. The buyer approved a $0.25 Devnet USDC payment through Pollar and Phantom. Both views showed $0.75 after finality.
+- **Onchain receipt:** the [transaction](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet) shows the real payment. Rechecking its signature left the balance at $0.75.
+- **Local database checks:** a third wallet could not read the private account; only buyer-approved work increased the balance; a verified payment could be counted only once.
 
-Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was also checked locally for participant authorization and once-only repayment. The live two-account test above passed. The [public repository](https://github.com/Alike001/tabs) and [Vercel app](https://tabs-weld-theta.vercel.app/) are published. The hosted buyer previously signed in with Phantom, saw the $0.75 balance and verified receipt, and connected the same wallet through Pollar. The new Home and Accounts interface was checked locally with that existing account; the public bundle was checked after deployment. A hosted payment was not repeated.
+Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was checked locally for participant authorization and once-only repayment. The live two-account payment test above passed. The [public repository](https://github.com/Alike001/tabs) and [hosted app](https://tabs-weld-theta.vercel.app/) are published. The latest payment page was checked on the hosted app; the successful $0.25 transfer was recorded before that layout update and was not repeated.
 
 ## Public demo deployment
 

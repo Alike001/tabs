@@ -535,6 +535,8 @@ function TabsApp() {
     : isSeller && !selected.buyer_user_id ? 'Record the first piece of work, then invite your buyer.'
     : isSeller && proposedCount > 0 ? 'Your buyer has a charge to review. You will both see their decision here.'
     : isSeller && overdue.length > 0 ? `${formatUsdc(overdueAmount)} is overdue. You can send your buyer a reminder.`
+    : isSeller && dueSoon.length > 0 ? `${formatUsdc(dueSoonAmount)} is due soon. You can share the agreed account with your buyer.`
+    : isSeller && agreed > 0n ? `${formatUsdc(agreed)} is agreed and unpaid. Share the account when you want to follow up.`
     : isSeller ? 'Record the next piece of work or check what is due.'
     : proposedCount > 0 ? 'Review the proposed charge below. Accept it or dispute it before paying.'
     : agreed > 0n ? 'You can pay part or all of the agreed balance in Devnet USDC.'
@@ -542,13 +544,13 @@ function TabsApp() {
   const nextActionLink = isBuyer && proposedCount > 0 ? '#activity'
     : isSeller && !selected?.buyer_user_id && proposedCount > 0 ? '#invite-buyer'
     : isSeller && proposedCount > 0 ? '#activity'
-    : isSeller && overdue.length > 0 ? '#follow-up'
+    : isSeller && agreed > 0n ? '#follow-up'
     : isBuyer ? agreed <= 0n ? '#activity' : '#payment' : '#actions';
   const nextActionLabel = isBuyer && proposedCount > 0 ? 'Review the work'
     : isBuyer ? agreed > 0n ? 'Go to payment' : 'View work history'
     : isSeller && !selected?.buyer_user_id && proposedCount > 0 ? 'Invite your buyer'
     : isSeller && proposedCount > 0 ? 'See the work'
-    : isSeller && overdue.length > 0 ? 'Share reminder' : 'Record work';
+    : isSeller && agreed > 0n ? 'Share reminder' : 'Record work';
 
   if (loading) return <main className="loading-screen">Opening Tabs…</main>;
   if (!session) return <div className="site">
@@ -604,7 +606,7 @@ function TabsApp() {
           <section className="balance-hero" id="next-action" aria-label="Balance and next step"><div className="balance-hero-total"><span className="eyebrow">AGREED AND UNPAID</span><strong>{formatUsdc(agreed)}</strong><p>Accepted work, less verified USDC payments.</p></div><div className="balance-hero-next"><span className="eyebrow">YOUR NEXT STEP</span><p>{nextAction}</p><a className="primary" href={nextActionLink}>{nextActionLabel} <span aria-hidden>↗</span></a></div></section>
           <section className="overview-strip" aria-label="Account at a glance"><div><span>Needs approval</span><strong>{proposedCount}</strong><small>{isSeller ? 'Waiting for your buyer' : 'Review before paying'}</small></div><div><span>{overdue.length ? 'Past due' : 'Due next 7 days'}</span><strong>{formatUsdc(overdue.length ? overdueAmount : dueSoonAmount)}</strong><small>{overdue.length ? `${overdue.length} accepted ${overdue.length === 1 ? 'charge' : 'charges'}` : dueSoon.length ? `${dueSoon.length} ${dueSoon.length === 1 ? 'charge' : 'charges'} coming due` : 'No upcoming due dates'}</small></div><div><span>USDC {isSeller ? 'received' : 'paid'}</span><strong>{formatUsdc(paidTotal)}</strong><small>Verified payments on Solana</small></div></section>
           {isSeller && selected.invite_token && <section className="invite-card" id="invite-buyer"><div><span className="eyebrow">WHEN YOU ARE READY</span><h2>Invite your buyer</h2><p>{proposedCount ? 'Your saved work will be ready for their review.' : 'You can record work first, then send the link.'} The link works once.</p><code>{`${location.origin}${appPath}?invite=${selected.invite_token}`}</code></div><button className="outline" onClick={() => void shareInvite(selected)}>Share invitation</button></section>}
-          {isSeller && selected.buyer_user_id && agreed > 0n && <section className={`follow-up-card ${overdue.length ? 'late' : ''}`} id="follow-up"><div><span className="eyebrow">KEEP THE CONVERSATION CLEAR</span><h2>{overdue.length ? `${formatUsdc(overdueAmount)} past due` : dueSoon.length ? `${formatUsdc(dueSoonAmount)} due soon` : 'A clear reminder, when needed'}</h2><p>Share the agreed balance and a link to the same record your buyer sees.</p></div><button className="outline" onClick={() => void shareReminder()}>Share reminder</button></section>}
+          {isSeller && selected.buyer_user_id && agreed > 0n && <section className={`follow-up-card ${overdue.length ? 'late' : ''}`} id="follow-up"><div><span className="eyebrow">KEEP THE CONVERSATION CLEAR</span><h2>{overdue.length ? `${formatUsdc(overdueAmount)} past due` : dueSoon.length ? `${formatUsdc(dueSoonAmount)} due soon` : `${formatUsdc(agreed)} agreed and unpaid`}</h2><p>Share the agreed balance and a link to the same record your buyer sees.</p></div><button className="outline" onClick={() => void shareReminder()}>Share reminder</button></section>}
           {isBuyer && <section className="payment-workspace" id="payment" aria-labelledby="payment-title">
             <div className="payment-workspace-head"><div><span className="eyebrow">YOUR ACCOUNT WITH THIS SELLER</span><h2 id="payment-title">Pay what you agreed to.</h2><p>Accepted work adds up here. Verified USDC payments reduce this one balance.</p></div><span className="payment-network">Solana Devnet · USDC</span></div>
             <div className="payment-workspace-grid">
