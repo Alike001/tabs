@@ -2,7 +2,7 @@
 
 **A shared account for repeat work and USDC repayments.** Sellers and buyers agree on each job, see what is still owed, and can trace every repayment to a verified Solana transaction.
 
-[Try the live app](https://tabs-weld-theta.vercel.app/) · [Watch the 1:58 live demo](demo/tabs-live-pollar-demo.mp4) · [Inspect a real Devnet receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet)
+[Try the live app](https://tabs-weld-theta.vercel.app/) · [Watch the demo on YouTube](https://youtu.be/qcGMJ-24LM0) · [Inspect a real Devnet receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet)
 
 ## The problem
 
@@ -35,13 +35,25 @@ Use **two different Solana wallet addresses** (seller and buyer). Phantom on Dev
 
 You can test the account, invitation, and approval flow **without funding either wallet**; only the final USDC transfer needs test SOL and test USDC in the buyer wallet.
 
-## Demo videos
+## Demo video
 
-- [Live Pollar submission demo (1:58)](demo/tabs-live-pollar-demo.mp4) — **use this for the Pollar track**. It shows the real seller and buyer flow, wallet approval, and verified repayment within the two-minute limit.
-- [Illustrated product demo (1:41)](demo/tabs-pollar-2min.mp4) — short explanation of the workflow and problem.
-- [Full product story (2:57)](demo/tabs-story-3min.mp4) — a longer overview of the problem, workflow, and sponsor roles; it is **too long for Pollar's two-minute demo limit**.
+[Watch the published Tabs demo on YouTube](https://youtu.be/qcGMJ-24LM0). Its 1:59 runtime fits Pollar's two-minute limit.
 
-The live demo uses the builder's actual screen recordings from two wallets on the hosted app. Playback is accelerated to fit the prize limit; the wallet actions and resulting $0.75 balance are real. It was recorded before the later payment-page layout improvement. The other two films use the real hosted landing page, the buyer's tested account, and the [finalized Devnet payment receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet), with illustrative story cards clearly labeled. All videos contain narration.
+The video uses actual seller and buyer screen recordings from the hosted app. Playback is accelerated to fit the prize limit; the wallet actions and resulting $0.75 balance are real. It was recorded before the later payment-page layout improvement.
+
+## Product screenshots
+
+These are unedited captures from the hosted Solana Devnet app. They show the seller's shared account and the buyer's payment workspace; the current interface may have small wording changes since capture.
+
+**Seller: accepted work, a verified $0.25 repayment, and $0.75 still owed.**
+
+![Seller account showing agreed balance, verified repayment, and shared history](docs/screenshots/seller-account.png)
+
+**Buyer: one accepted bill, the balance calculation, and a choice to pay part or all.**
+
+![Buyer payment workspace showing accepted work, verified payments, and amount entry](docs/screenshots/buyer-payment.png)
+
+[See the buyer's transfer review before wallet approval](docs/screenshots/buyer-review.png). This review is a separate proposed $0.50 transfer, not evidence of another completed payment; the verified $0.25 transaction is linked below.
 
 ## What is built
 
