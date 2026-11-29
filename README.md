@@ -57,6 +57,36 @@ The live demo uses the builder's actual screen recordings from two wallets on th
 
 The hosted Supabase backend and the two-account flow were tested on 28 November 2026. A fresh seller and buyer created a tab, joined, agreed to a $1 charge, and the buyer repaid $0.25 real Devnet USDC. Both accounts showed $0.75 and the same verified [Solana receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet). Rechecking that receipt kept the balance at $0.75.
 
+## Real payment evidence
+
+This is the **Tabs product payment**, not a simulated transaction or an earlier SDK experiment. The [finalized Devnet transaction](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet) confirms the transfer below:
+
+| Check | Observed result |
+|---|---|
+| Agreed work | $1.00 accepted by the buyer |
+| Buyer signer | `4C2GznkXgEp2EhcXkPyBQh9feYvAkCcN2bWDrGjbkwvR` |
+| Seller receiving wallet | `8e1fCvNq9xWqSJVq93rXsgVMdYdamaHRciKNDyZpSg8o` |
+| Transfer | 250,000 base units = **$0.25 Devnet USDC** |
+| Transaction signature | [`2o3U8WCE…1QmxKhx`](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet) |
+| Solana result | Finalized successfully at slot `527276424` |
+| Shared account after verification | **$0.75 left** in both views; rechecking the receipt counted it only once |
+
+The work agreement is private in Supabase; the payment and its token movement are public on Solana. The receipt alone cannot prove the private work was agreed, so the demo shows both sides of that flow.
+
+## How the pieces fit
+
+```mermaid
+flowchart LR
+  S[Seller records work] --> A[Tabs shared account]
+  B[Buyer accepts or disputes] --> A
+  A --> D[(Supabase private records)]
+  B --> P[Pollar wallet and USDC payment]
+  P --> C[Solana Devnet receipt]
+  C --> V[Tabs payment verifier]
+  V -->|exact buyer, seller, mint and amount match| D
+  D --> R[Same remaining balance for both]
+```
+
 ## Local setup
 
 1. Use Node 24. In this folder run `npm install --legacy-peer-deps`, then copy `.env.example` to `.env.local` and add only the Pollar Testnet publishable key, Supabase project URL, and Supabase publishable key. No service-role key belongs in a Vite variable or `.env.local`.
@@ -75,13 +105,9 @@ The project owner must perform these dashboard steps; the publishable key cannot
 
 For CLI deployment later, run `supabase link --project-ref <your-project-ref>`, `supabase db push`, then `supabase functions deploy tabs-payments` from this folder. The checked-in `supabase/config.toml` keeps JWT verification enabled.
 
-## Verification evidence
+## Local checks
 
-- **Hosted two-wallet run:** a seller created a fresh account and proposed $1.00; a different buyer joined and accepted it. The buyer approved a $0.25 Devnet USDC payment through Pollar and Phantom. Both views showed $0.75 after finality.
-- **Onchain receipt:** the [transaction](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet) shows the real payment. Rechecking its signature left the balance at $0.75.
-- **Local database checks:** a third wallet could not read the private account; only buyer-approved work increased the balance; a verified payment could be counted only once.
-
-Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was checked locally for participant authorization and once-only repayment. The live two-account payment test above passed. The [public repository](https://github.com/Alike001/tabs) and [hosted app](https://tabs-weld-theta.vercel.app/) are published. The latest payment page was checked on the hosted app; the successful $0.25 transfer was recorded before that layout update and was not repeated.
+Run `npm test` for amount and adverse transaction checks, and `npm run build` for the frontend. The database migration was checked locally: a third wallet could not read the private account, only buyer-approved work increased the balance, and a verified payment could be counted only once. The [public repository](https://github.com/Alike001/tabs) and [hosted app](https://tabs-weld-theta.vercel.app/) are published. The latest payment page was checked on the hosted app; the successful $0.25 transfer was recorded before that layout update and was not repeated.
 
 ## Public demo deployment
 
