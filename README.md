@@ -43,7 +43,7 @@ The video uses actual seller and buyer screen recordings from the hosted app. Pl
 
 ## Product screenshots
 
-These are unedited captures from the hosted Solana Devnet app. They show the seller's shared account and the buyer's payment workspace; the current interface may have small wording changes since capture.
+These are unedited captures from different test sessions in the hosted Solana Devnet app. They show a seller's shared account and a buyer's payment workspace; the current interface may have small wording changes since capture.
 
 **Seller: accepted work, a verified $0.25 repayment, and $0.75 still owed.**
 
