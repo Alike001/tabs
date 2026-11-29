@@ -2,7 +2,7 @@
 
 **A shared account for repeat work and USDC repayments.** Sellers and buyers agree on each job, see what is still owed, and can trace every repayment to a verified Solana transaction.
 
-[Try the live app](https://tabs-weld-theta.vercel.app/) · [Watch the demo on YouTube](https://youtu.be/qcGMJ-24LM0) · [Inspect a real Devnet receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet)
+[Try the live app](https://tabs-weld-theta.vercel.app/) · [Watch the demo on YouTube](https://youtu.be/qcGMJ-24LM0) · [Inspect a real Devnet receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet) · [MIT license](LICENSE)
 
 ## The problem
 
@@ -130,3 +130,7 @@ Allow `https://tabs-weld-theta.vercel.app` in the Pollar Testnet app's domains, 
 Tabs records voluntary agreements; it does not enforce repayment or reverse a Solana transfer. Tab details remain in a private Supabase database, not onchain. Only the USDC payment is onchain. The current MVP requires an installed Solana wallet with message signing; Pollar social login and managed wallets cannot open the shared records yet. Pollar connects the wallet and sends the payment; Supabase separately verifies that same wallet for private, participant-only records. The two first-time signatures cannot safely be collapsed into one until a verified Pollar-to-Supabase identity bridge is built. Reminders are shared only when the seller chooses to do so; Tabs does not send automatic notifications. Due amounts use oldest-accepted-charge-first allocation, not a per-charge payment designation. It uses Devnet test tokens and does not claim fee sponsorship, fiat payout, voice integration, or independent recovery. A payment sent without a usable signature needs manual review; do not send a second payment while it is unresolved.
 
 The next product work is to validate Pollar authentication server-side and map its verified wallet/user identity to private tab permissions. Only then can social/managed wallets open records and the second signature be removed without weakening access rules. After that, add reminders and safer pending-payment recovery. Mainnet, local cash-out, and sponsored fees require separate provider availability, cost, and security checks; they are not part of this Devnet demonstration.
+
+## License
+
+Tabs is open source under the [MIT License](LICENSE). Third-party libraries and services retain their own licenses and terms.
