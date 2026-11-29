@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tabs submission graphics</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #d8dcd8; font-family: Arial, sans-serif; }
+  #logo { width: 512px; height: 512px; background: #172b2a; display: grid; place-items: center; }
+  #logo svg { width: 356px; height: 356px; }
+  #banner { width: 1200px; height: 400px; margin-top: 24px; position: relative; overflow: hidden; background: #172b2a; color: #fff; }
+  #banner::before { content: ''; position: absolute; inset: 0; opacity: .14; background-image: linear-gradient(#94b4a5 1px, transparent 1px), linear-gradient(90deg, #94b4a5 1px, transparent 1px); background-size: 44px 44px; }
+  #banner::after { content: ''; position: absolute; width: 530px; height: 530px; border: 1px solid #355d52; border-radius: 50%; top: -286px; right: -105px; box-shadow: 0 0 0 85px rgba(85,143,112,.06), 0 0 0 170px rgba(85,143,112,.035); }
+  .content { position: relative; z-index: 2; display: flex; justify-content: space-between; height: 100%; padding: 52px 66px; gap: 32px; }
+  .left { width: 564px; flex: none; }
+  .wordmark { font-size: 38px; line-height: 1; font-weight: 750; letter-spacing: -2.4px; }
+  .wordmark span { color: #73cba4; }
+  .eyebrow { margin-top: 51px; color: #80ccaa; text-transform: uppercase; letter-spacing: 2px; font-size: 12px; font-weight: 700; }
+  h1 { margin: 15px 0 13px; font-family: Georgia, serif; font-size: 50px; font-weight: 400; letter-spacing: -2px; line-height: 1.04; }
+  .description { color: #d0ded6; font-size: 18px; line-height: 1.45; max-width: 535px; }
+  .proof { display: flex; align-items: center; gap: 10px; margin-top: 28px; color: #a5d9bb; font-size: 13px; font-weight: 700; letter-spacing: .3px; }
+  .proof i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #73cba4; }
+  .right { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; position: relative; }
+  .card { width: 231px; height: 225px; background: #f9fbf8; border: 1px solid #d7e6da; border-radius: 13px; color: #213731; padding: 22px 20px; box-shadow: 0 16px 36px rgba(0,0,0,.2); position: relative; }
+  .card + .card { margin-left: -13px; margin-top: 45px; }
+  .card-top { display: flex; align-items: center; gap: 7px; color: #4f7161; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #238b60; }
+  .label { margin-top: 27px; font-size: 12px; color: #5d7569; }
+  .amount { margin-top: 6px; font-family: Georgia, serif; font-size: 49px; line-height: 1; letter-spacing: -3px; }
+  .rule { height: 1px; background: #dce5de; margin: 20px 0 13px; }
+  .row { display: flex; justify-content: space-between; font-size: 11px; line-height: 1.7; color: #476457; }
+  .row strong { color: #245741; }
+  .check { z-index: 3; position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #238b60; color: white; border: 5px solid #172b2a; font-size: 23px; font-weight: 700; }
+</style>
+<div id="logo" role="img" aria-label="Tabs logo">
+  <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M9 18h46v9H37v31H27V27H9z" fill="#fff"/>
+    <circle cx="51" cy="50" r="6" fill="#60b79f"/>
+  </svg>
+</div>
+<div id="banner" role="img" aria-label="Tabs: one agreed balance, verified USDC repayments">
+  <div class="content">
+    <div class="left">
+      <div class="wordmark">tabs<span>.</span></div>
+      <div class="eyebrow">For repeat work and part payments</div>
+      <h1>One agreed balance.</h1>
+      <div class="description">Buyer-approved work and verified USDC repayments, clear to both sides.</div>
+      <div class="proof"><i></i> LIVE ON SOLANA DEVNET</div>
+    </div>
+    <div class="right">
+      <div class="card">
+        <div class="card-top"><div class="dot"></div> Seller view</div>
+        <div class="label">Still owed</div>
+        <div class="amount">$0.75</div>
+        <div class="rule"></div>
+        <div class="row"><span>Accepted work</span><strong>+$1.00</strong></div>
+        <div class="row"><span>USDC repaid</span><strong>−$0.25</strong></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><div class="dot"></div> Buyer view</div>
+        <div class="label">Still to pay</div>
+        <div class="amount">$0.75</div>
+        <div class="rule"></div>
+        <div class="row"><span>Accepted work</span><strong>+$1.00</strong></div>
+        <div class="row"><span>Verified payment</span><strong>−$0.25</strong></div>
+      </div>
+      <div class="check">✓</div>
+    </div>
+  </div>
+</div>
+</html>
