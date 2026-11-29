@@ -1,5 +1,20 @@
 # Tabs
 
+## How to test (Solana Devnet)
+
+**Fastest review:** open the [live app](https://tabs-weld-theta.vercel.app/), watch the [1:58 real-wallet demo](demo/tabs-live-pollar-demo.mp4), and inspect its [finalized Solana Devnet receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet). The app starts without seeded clients or shared test credentials; anyone can create a new account with their own wallets.
+
+For a fresh end-to-end test, use **two different Solana wallet addresses** (seller and buyer). Phantom on Devnet works; two browser profiles make switching between people easier. Use test tokens only.
+
+1. **Seller:** open the app, click **Start a tab**, select Phantom in Pollar, and approve the wallet prompts. Pollar connects the wallet; Tabs asks the same wallet for a second sign-in to protect private records. Click **+ New account**, enter a client name, then **Create and record work**.
+2. In that account, record a job such as **“Edited video” for $1.00 USDC**, optionally set a due date, then click **Share invitation** to share or copy its link. The job is proposed; the amount owed is still $0.00.
+3. **Buyer:** open that invitation in the other browser profile with the second wallet on Devnet. Connect, sign in, click **Join tab**, and **Accept work**. Both people should now see **$1.00 agreed and unpaid**. A disputed job does not increase this balance.
+4. To test payment, fund **the buyer's public address** with a small amount of [Devnet SOL from Solana's faucet](https://faucet.solana.com/) for network fees and [Devnet USDC from Circle's faucet](https://faucet.circle.com/?chain=SOL). On Circle, select **USDC** and **Solana Devnet**. These tokens have no real-world value; do not use a Mainnet wallet or send a seed phrase.
+5. As the buyer, open the account's payment area, enter **0.25**, click **Review payment**, check the amount, seller address and **Solana Devnet**, then **Approve in your wallet** through Pollar. Its technical confirmation may show `250000` base units; that equals **$0.25 USDC**. If the wallet lacks test USDC, Tabs shows the shortage before opening the payment prompt.
+6. After Solana verification, the buyer and seller should each see **$0.75 left** and the same verified receipt in **Shared history**. Open **View on Solana** to inspect it. If verification is pending, recheck the **same transaction signature**; do not send a second payment.
+
+You can test the account, invitation, and approval flow **without funding either wallet**; only the final USDC transfer needs test SOL and test USDC in the buyer wallet.
+
 **One agreed running balance for repeat work.** A seller proposes a charge; the buyer accepts or disputes it. Accepted charges form the shared USDC balance. A buyer can repay part or all through Pollar on Solana Devnet. Tabs checks the finalized transaction independently before both sides see a lower balance.
 
 Example: a video editor delivers three $20 clips to an overseas agency. The agency accepts $60 owed, pays $25 USDC, and both see $35 left with a Solana receipt. A screenshot cannot reduce the balance.
