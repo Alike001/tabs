@@ -4,6 +4,8 @@
 
 Example: a video editor delivers three $20 clips to an overseas agency. The agency accepts $60 owed, pays $25 USDC, and both see $35 left with a Solana receipt. A screenshot cannot reduce the balance.
 
+If the same buyer accepts several bills from one seller, Tabs adds them into that shared account's balance. For example, $42 + $25.50 + $20 accepted, minus $25 already paid, leaves $62.50. The buyer can pay any amount up to the balance in one USDC transfer. Tabs applies a partial payment to the oldest accepted bill first. Proposed or disputed bills stay outside the balance. Different sellers have separate accounts and payment destinations.
+
 ## Demo videos
 
 - [Pollar submission demo (1:41)](demo/tabs-pollar-2min.mp4) — fits the track's two-minute video limit.
@@ -17,6 +19,7 @@ These films use the real hosted landing page, the buyer's actual tested account,
 - Private two-person tabs, one-use buyer invitations, proposed/accepted/disputed charges, optional due dates, and participant-scoped Row Level Security. A seller can record work before the buyer joins.
 - Integer micro-USDC accounting. Proposed and disputed charges do not count as owed.
 - Pollar Testnet Solana wallet connection and Devnet USDC transfer. The connected Pollar wallet must match the Supabase-verified wallet.
+- A buyer payment workspace shows every unpaid accepted bill, the balance calculation, a partial or full payment amount, and the projected balance after payment. Review happens in the same full-width page, with the full seller address and network visible before Phantom approval.
 - A seller home shows the real total owed across clients, past-due and coming-due amounts, work awaiting buyer approval, verified USDC received, and the clients needing attention first. A prominent Record work action goes to the chosen client. The Accounts view filters actual accounts by owing, past due, due soon, or buyer review. A buyer sees their own obligations. Opening an account shows its shared history, decisions, payment controls, and an optional reminder. Verified repayments cover the oldest accepted work first when calculating per-charge amounts due.
 - A server-side payment function creates a short-lived intent before payment, then checks finalized Solana RPC data: buyer signer/source, seller destination, Circle Devnet USDC mint, exact amount, slot, success, and token balance deltas. A unique signature can be applied once.
 - Both participants can inspect the receipt and remaining balance. The app refreshes its shared record every seven seconds.

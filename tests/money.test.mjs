@@ -17,6 +17,7 @@ test('partial repayments cover oldest accepted work before newer due amounts', (
     { id: 'c', status: 'proposed', amount_units: '9000000', created_at: '2026-11-03' },
   ];
   const remaining = remainingByCharge(charges, [{ amount_units: '1500000' }]);
+  assert.equal(outstanding(charges, [{ amount_units: '1500000' }]), 1500000n);
   assert.equal(remaining.get('a'), 0n);
   assert.equal(remaining.get('b'), 1500000n);
   assert.equal(remaining.has('c'), false);
