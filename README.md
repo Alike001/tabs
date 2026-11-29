@@ -8,10 +8,11 @@ If the same buyer accepts several bills from one seller, Tabs adds them into tha
 
 ## Demo videos
 
-- [Pollar submission demo (1:41)](demo/tabs-pollar-2min.mp4) — fits the track's two-minute video limit.
+- [Live Pollar submission demo (1:58)](demo/tabs-live-pollar-demo.mp4) — narrated footage of the real seller and buyer flow, including the wallet approval and verified repayment. Fits the track's two-minute limit.
+- [Illustrated product demo (1:41)](demo/tabs-pollar-2min.mp4) — short explanation of the workflow and problem.
 - [Full product story (2:57)](demo/tabs-story-3min.mp4) — explains the problem, workflow, tested payment, and sponsor roles in more detail.
 
-These films use the real hosted landing page, the buyer's actual tested account, and the [finalized Devnet payment receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet). The freelancer story and drawn workflow cards are labeled as illustrations; they are not recordings of wallet actions. Both videos contain narration.
+The live demo uses the builder's actual screen recordings from two wallets on the hosted app. Playback is accelerated to fit the prize limit; the wallet actions and resulting $0.75 balance are real. The other two films use the real hosted landing page, the buyer's tested account, and the [finalized Devnet payment receipt](https://explorer.solana.com/tx/2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx?cluster=devnet), with illustrative story cards clearly labeled. All videos contain narration.
 
 ## What is built
 

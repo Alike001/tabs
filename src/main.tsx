@@ -427,12 +427,13 @@ function TabsApp() {
       });
       if (result.status === 'cosign_pending') throw new Error('A co-signature is pending. Review Pollar before trying again.');
       if (result.status === 'error') {
+        const reason = result.details || result.message || result.code || 'The transfer could not be submitted';
         if (result.hash) {
           setManualSignature(result.hash);
           localStorage.setItem(`tabs:payment:${pendingIntent.id}`, result.hash);
+          throw new Error(`Payment status needs checking: ${reason}. Recheck this payment before trying again.`);
         }
-        const reason = result.details || result.message || result.code || 'The transfer could not be submitted';
-        throw new Error(`Payment did not go through: ${reason}. Your Tabs balance is unchanged.`);
+        throw new Error(`Payment could not be sent: ${reason}. Your Tabs balance is unchanged.`);
       }
       setManualSignature(result.hash);
       localStorage.setItem(`tabs:payment:${pendingIntent.id}`, result.hash);
