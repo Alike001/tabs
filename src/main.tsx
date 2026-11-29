@@ -16,6 +16,20 @@ const appPath = import.meta.env.BASE_URL;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 const adapters = solanaWalletStandardAdapters({ wallets: ['Phantom', 'Solflare', 'Backpack'], groupLabel: '' });
 const devnetUsdcMint = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
+async function availableDevnetUsdc(address: string): Promise<bigint | null> {
+  try {
+    const response = await fetch('https://api.devnet.solana.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTokenAccountsByOwner', params: [address, { mint: devnetUsdcMint }, { encoding: 'jsonParsed', commitment: 'confirmed' }] }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
+    const data = await response.json() as { result?: { value?: { account: { data: { parsed: { info: { tokenAmount: { amount: string } } } } } }[] } };
+    if (!Array.isArray(data.result?.value)) return null;
+    return data.result.value.reduce((sum, account) => sum + BigInt(account.account.data.parsed.info.tokenAmount.amount), 0n);
+  } catch { return null; }
+}
 const verifiedDemoSignature = '2o3U8WCEdx2hrWW9gDddRq6MyqE2d8qTJxAUQaZL3eXchSK2LDEFL5s6FuTbL7iBhJcy4pictNU2z1jQJ1QmxKhx';
 const storySteps = [
   { label: 'Record the work', title: 'Record it while it is fresh.', body: 'The seller writes what was delivered, the amount, and when payment is due. They can do this before inviting the buyer.', amount: '$0.00', line: 'Three edited clips · due Friday', state: 'Needs approval', action: 'Invite the buyer' },
@@ -421,6 +435,10 @@ function TabsApp() {
     if (!pendingIntent || !walletMatched || !pollarReady) return;
     if (savedSignature) { setNotice('This request already has a submitted transaction. Retry verification instead of sending again.'); return; }
     await run(async () => {
+      const available = await availableDevnetUsdc(pollarWallet);
+      if (available !== null && available < BigInt(pendingIntent.amount_units)) {
+        throw new Error(`Your wallet has ${formatUsdc(available)} Devnet USDC, but this payment needs ${formatUsdc(pendingIntent.amount_units)}. Use the Devnet USDC faucet linked above, then try again. No payment was sent.`);
+      }
       const result = await sendPayment({
         chain: 'SOLANA', destination: pendingIntent.seller_wallet,
         amount: String(pendingIntent.amount_units), mint: devnetUsdcMint,
